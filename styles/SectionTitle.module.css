@@ -1,0 +1,81 @@
+.container {
+  margin-bottom: 3rem;
+}
+
+.centered {
+  text-align: center;
+}
+
+.badge {
+  display: inline-block;
+  color: var(--color-primary);
+  font-size: 1.5rem;
+  font-weight: 300;
+  margin-bottom: 0.5rem;
+}
+
+/* Headings sit in the body colour, not the brand colour: on a dark surface a
+   saturated blue at 2.5rem vibrates against the background, and reserving
+   blue for links and signal keeps it meaningful. The badge and dots carry
+   the accent instead. */
+.title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--color-foreground);
+  margin: 0 0 0.75rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.dots {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.centered .dots {
+  justify-content: center;
+}
+
+.dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-foreground-secondary);
+  opacity: 0.5;
+}
+
+.subtitle {
+  font-size: 1.1rem;
+  color: var(--color-foreground-secondary);
+  max-width: 600px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.centered .subtitle {
+  margin: 0 auto;
+}
+
+/* Light variant for dark backgrounds */
+.light .title {
+  color: var(--color-foreground-light);
+}
+
+.light .subtitle {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.light .dots span {
+  background: var(--color-foreground-light);
+}
+
+@media (max-width: 768px) {
+  .title {
+    font-size: 2rem;
+  }
+
+  .subtitle {
+    font-size: 1rem;
+  }
+}

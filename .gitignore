@@ -1,0 +1,59 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+/test-results/
+/playwright-report/
+/blob-report/
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# IDE
+.vscode/
+.idea/
+
+# Source documents
+# The SoMeT 2026 papers are camera-ready but the conference has not taken
+# place — no DOI, and copyright sits with the publisher — so they stay out of
+# a public repo. The slide decks are 27 MB and 54 MB; the larger one is past
+# GitHub's 50 MB warning threshold and would be permanent in history once
+# pushed. Content transcribed from them lives in locales/en.json.
+*.pdf
+
+# Screenshot originals. Already committed, renamed, under public/screens/.
+application_image/

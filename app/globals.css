@@ -1,0 +1,343 @@
+@import "tailwindcss";
+
+/* ──────────────────────────────────────────────────────────────────────────
+   DESIGN TOKENS — the single source of truth for this site.
+
+   Every entry below generates BOTH a Tailwind utility class and a real CSS
+   custom property. `--color-primary` gives you `bg-primary`/`text-primary`
+   in JSX *and* `var(--color-primary)` inside CSS Modules, so a brand colour
+   is defined exactly once. Customise the palette here and nowhere else.
+
+   The palette is DARK-FIRST: it mirrors the VizMon dashboard the site is
+   documenting, so product screenshots sit on the page without a contrast
+   clash. There is no light theme and no `dark:` variant — the dark surface
+   IS the baseline, which is why `--color-background` is near-black rather
+   than white.
+   ────────────────────────────────────────────────────────────────────────── */
+@theme {
+  /* Brand — telemetry blue, taken from the dashboard's active/primary state */
+  --color-primary: #4d9fff;
+  --color-primary-dark: #2b7fe6;
+  --color-primary-light: #7fbbff;
+
+  /* Accent — the "healthy" green of the Grafana stat panels */
+  --color-secondary: #48d18a;
+  --color-secondary-dark: #2fb673;
+  --color-secondary-light: #7fe3b0;
+
+  /* Signal colours. Reserved for status meaning (node health, thresholds,
+     pass/fail) — never for decoration, so that colour stays informative. */
+  --color-signal-ok: #48d18a;
+  --color-signal-warn: #f2b233;
+  --color-signal-crit: #f2555a;
+
+  /* Surfaces, darkest to lightest. `background` is the page, `surface` is a
+     card sitting on it, `surface-alt` is a nested block inside a card. */
+  --color-background: #0b0f14;
+  --color-background-alt: #121820;
+  --color-surface: #161d26;
+  --color-surface-alt: #1c242f;
+
+  --color-border: #232d3a;
+  --color-border-strong: #33404f;
+
+  /* Text. Ratios below are measured against `--color-surface-alt` (#1C242F),
+     the *lightest* surface any of these sit on — checking against the page
+     background instead flatters every value by roughly a full point and is
+     how `--color-foreground-muted` originally shipped at 3.57:1.
+
+       foreground            13.25:1
+       foreground-secondary   6.07:1
+       foreground-muted       5.38:1
+       primary                5.75:1
+       secondary              8.02:1
+
+     All clear WCAG AA for normal text on all four surfaces. `e2e/accessibility.spec.ts`
+     re-checks this on the rendered page, so a token edit that breaks a ratio fails
+     the suite rather than review. */
+  --color-foreground: #e6edf5;
+  --color-foreground-secondary: #94a3b4;
+  --color-foreground-muted: #8a99ab;
+  --color-foreground-light: #ffffff;
+
+  /* Ink for the `.on-light` figure panels (see below). */
+  --color-foreground-inverse: #0b0f14;
+
+  /* Neutral ramp, light → dark as the names imply. Used for the `.on-light`
+     surfaces that host the paper figures, not for the dark chrome. */
+  --color-gray-50: #f8f9fa;
+  --color-gray-100: #f1f3f5;
+  --color-gray-200: #e9ecef;
+  --color-gray-300: #dee2e6;
+  --color-gray-400: #ced4da;
+  --color-gray-500: #adb5bd;
+  --color-gray-600: #868e96;
+  --color-gray-700: #495057;
+  --color-gray-800: #343a40;
+  --color-gray-900: #212529;
+
+  /* Typography. `--font-be-vietnam-pro` and `--font-jetbrains-mono` are
+     injected by next/font on the <html> element in layout.tsx — they must be
+     declared on the same element as these variables, or the substitutions
+     below resolve to nothing. next/font already supplies each family plus a
+     metric-matched fallback, so only the generic stack is repeated here. */
+  --font-sans: var(--font-be-vietnam-pro), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular",
+    monospace;
+
+  --text-display-lg: 4rem;
+  --text-display-lg--line-height: 1.1;
+  --text-display-lg--font-weight: 700;
+  --text-display-md: 3rem;
+  --text-display-md--line-height: 1.2;
+  --text-display-md--font-weight: 700;
+  --text-display-sm: 2.5rem;
+  --text-display-sm--line-height: 1.2;
+  --text-display-sm--font-weight: 700;
+  --text-h1: 2.25rem;
+  --text-h1--line-height: 1.3;
+  --text-h1--font-weight: 700;
+  --text-h2: 1.875rem;
+  --text-h2--line-height: 1.3;
+  --text-h2--font-weight: 600;
+  --text-h3: 1.5rem;
+  --text-h3--line-height: 1.4;
+  --text-h3--font-weight: 600;
+  --text-h4: 1.25rem;
+  --text-h4--line-height: 1.4;
+  --text-h4--font-weight: 600;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-body--font-weight: 400;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+  --text-small--font-weight: 400;
+  --text-mono-sm: 0.8125rem;
+  --text-mono-sm--line-height: 1.5;
+
+  /* Section spacing */
+  --spacing-section: 5rem;
+  --spacing-section-mobile: 3rem;
+
+  /* Shadows — note the v4 scale is shifted one step down from v3: what used
+     to be `shadow-sm` is now `shadow-xs`. Opacities run higher than a light
+     theme would need, because a shadow only reads on a dark surface when it
+     is close to black. */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.55);
+  --shadow-xl: 0 20px 48px rgba(0, 0, 0, 0.6);
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.4);
+  --shadow-card-hover: 0 10px 28px rgba(0, 0, 0, 0.55);
+
+  /* Radii */
+  --radius-card: 1rem;
+  --radius-button: 9999px; /* Fully rounded buttons */
+
+  /* Animations */
+  --animate-fade-in: fadeIn 0.6s ease-out forwards;
+  --animate-slide-up: slideUp 0.6s ease-out forwards;
+  --animate-slide-down: slideDown 0.6s ease-out forwards;
+  --animate-slide-left: slideLeft 0.6s ease-out forwards;
+  --animate-slide-right: slideRight 0.6s ease-out forwards;
+  --animate-scale-in: scaleIn 0.4s ease-out forwards;
+  --animate-pulse-slow: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Tokens with no Tailwind theme namespace, consumed from CSS Modules via
+   var(). There is no matching utility class for these. */
+:root {
+  --gradient-primary: linear-gradient(
+    135deg,
+    var(--color-primary) 0%,
+    var(--color-primary-light) 100%
+  );
+  --gradient-secondary: linear-gradient(
+    135deg,
+    var(--color-secondary) 0%,
+    var(--color-secondary-light) 100%
+  );
+
+  /* A near-invisible wash used behind hero/CTA blocks so full-bleed dark
+     sections do not read as one flat slab. */
+  --gradient-surface: radial-gradient(
+    ellipse 80% 60% at 50% 0%,
+    rgba(77, 159, 255, 0.13) 0%,
+    transparent 70%
+  );
+
+  --transition-fast: 0.2s ease;
+  --transition-normal: 0.3s ease;
+  --transition-slow: 0.5s ease;
+}
+
+@keyframes fadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideDown {
+  0% {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideRight {
+  0% {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes scaleIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    color: var(--color-foreground);
+    background: var(--color-background);
+    line-height: 1.6;
+  }
+
+  /* The browser paints the area outside the page (overscroll, and the bar
+     behind a translucent mobile status bar) with the *root* background, so
+     without this a dark page still flashes white when rubber-banding. */
+  html {
+    background: var(--color-background);
+    color-scheme: dark;
+  }
+
+  ::selection {
+    background: rgba(77, 159, 255, 0.3);
+  }
+}
+
+/* A visible focus ring on every dark surface. `:focus-visible` keeps it off
+   mouse clicks but guarantees it for keyboard traversal. */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Scroll-reveal classes toggled by <AnimatedSection>. */
+.animate-on-scroll {
+  opacity: 0;
+  transform: translateY(30px);
+  transition:
+    opacity 0.6s ease-out,
+    transform 0.6s ease-out;
+}
+
+.animate-on-scroll.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* <AnimatedSection> server-renders `opacity: 0` and only adds `.visible`
+   from a client effect, so without these two blocks the entire page is
+   invisible when JavaScript is unavailable, when the user has asked for
+   reduced motion, and on paper. Force the end state in all three cases. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-on-scroll,
+  .animate-on-scroll.visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .animate-on-scroll,
+  .animate-on-scroll.visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Section padding utility. */
+.section-padding {
+  padding: var(--spacing-section) 2rem;
+}
+
+@media (max-width: 768px) {
+  .section-padding {
+    padding: var(--spacing-section-mobile) 1rem;
+  }
+}
+
+/* Shared max-width wrapper so every section lines up on the same grid. */
+.section-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Host for the paper figures. They are black-on-white scientific diagrams
+   that cannot be inverted without destroying their meaning, so instead of
+   fighting them they get an explicitly light panel to sit on. Anything
+   nested here must use the inverse ink colour. */
+.on-light {
+  background: #ffffff;
+  color: var(--color-foreground-inverse);
+  border-radius: var(--radius-card);
+}
+
+/* Inverted focus ring for controls sitting on a light or brand-coloured
+   surface, where the default blue ring would disappear. */
+.on-light :focus-visible {
+  outline-color: var(--color-primary-dark);
+}
