@@ -65,6 +65,26 @@ export interface PipelineStage {
   key: string;
 }
 
+/**
+ * One case from the nine-question charting battery run against the deployed
+ * agent. `verdict` is the classifier's own label, which is exactly what selects
+ * the path — so it is data, not prose, and is rendered verbatim.
+ */
+export interface BatteryCase {
+  /** Case identifier from the thesis table, e.g. "TC4". */
+  id: string;
+  key: string;
+  verdict: "historical" | "realtime";
+  /** Storage tier and rendering toolchain the verdict routes to. */
+  route: readonly string[];
+  /** Chart form produced, e.g. "bar (ranked)". */
+  chart: string;
+  src: string;
+  /** Intrinsic pixel dimensions — they differ per capture. */
+  width: number;
+  height: number;
+}
+
 /** A row of the VisEval comparison table. */
 export interface BenchmarkRow {
   system: string;

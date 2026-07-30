@@ -3,10 +3,12 @@ import Footer from "@/components/layout/Footer";
 import {
   AgentSection,
   ArchitectureSection,
+  BatterySection,
   CTASection,
   HeroSection,
   ProblemSection,
   PublicationsSection,
+  RagSection,
   ResearchSection,
   ResultsSection,
   ShowcaseSection,
@@ -33,6 +35,8 @@ export default function Home() {
         <ProblemSection language={language} />
         <ArchitectureSection language={language} />
         <AgentSection language={language} />
+        <RagSection language={language} />
+        <BatterySection language={language} />
         <ShowcaseSection />
         <ResultsSection language={language} />
         <ResearchSection language={language} />

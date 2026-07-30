@@ -1,9 +1,11 @@
 export { default as AgentSection } from "./AgentSection";
 export { default as ArchitectureSection } from "./ArchitectureSection";
+export { default as BatterySection } from "./BatterySection";
 export { default as CTASection } from "./CTASection";
 export { default as HeroSection } from "./HeroSection";
 export { default as ProblemSection } from "./ProblemSection";
 export { default as PublicationsSection } from "./PublicationsSection";
+export { default as RagSection } from "./RagSection";
 export { default as ResearchSection } from "./ResearchSection";
 export { default as ResultsSection } from "./ResultsSection";
 export { default as ShowcaseSection } from "./ShowcaseSection";

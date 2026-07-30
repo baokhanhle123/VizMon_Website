@@ -35,7 +35,11 @@ export const AFFILIATIONS = [
 ] as const;
 
 /**
- * Grant that funded the VizMon work, acknowledged in the SoMeT 2026 paper.
+ * Grant that funded the VizMon work, acknowledged in the SoMeT 2026 architecture
+ * paper. The MLFA paper's acknowledgement names no grant, which is why the
+ * rendered sentence scopes itself to the monitoring work rather than claiming
+ * the award covers everything on this site.
+ *
  * Reproduced verbatim because funding acknowledgements are contractual.
  */
 export const GRANT =

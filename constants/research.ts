@@ -21,7 +21,14 @@ export const MLFA_LEVELS = [
 
 /**
  * Headline numbers for the MLFA study (7 systems across all three paradigms,
- * nvBench 2,461 queries + VisEval 1,588 queries).
+ * nvBench 2,461 queries + VisEval 1,588 queries). `queries` is that sum, and
+ * it is the MLFA paper's own arithmetic.
+ *
+ * The VisEval table in `results.ts` reports 2,064 for what is nominally the
+ * same single-table split, because the VizMon paper subsets it differently
+ * (688 samples x 3 variants). 1,588 and 2,064 do not reconcile — 1,588 is
+ * neither 688 nor a multiple of it — so neither figure is presented as a
+ * recount of the other, and they are never combined.
  */
 export const MLFA_METRICS = [
   { key: "systems", value: "7" },
@@ -45,11 +52,19 @@ export const TEMPOGUIDE_METRICS = [
 ] as const;
 
 /**
- * The temporal / non-temporal split is the load-bearing result: a method that
- * lifts temporal queries by over-constraining every query would show up as a
- * drop on the control slice. It does not.
+ * The temporal / non-temporal split is the load-bearing result, and the two
+ * slices carry different claims — which is why `emphasis` exists.
+ *
+ * On the temporal subset the method *moves* the number. On the matched control
+ * it deliberately does not: the per-item paired Wilcoxon against the analyzer-
+ * only arm is indistinguishable from zero. That null is the evidence the method
+ * is not simply over-constraining every query, so rendering the control as a
+ * gain would throw away the point of measuring it.
+ *
+ * Baselines are the A0 (direct) arm of the same ablation; values are the
+ * TempoGuide-VR row. Both from the master's thesis Table 6.8.
  */
 export const TEMPOGUIDE_SLICES = [
-  { key: "temporal", value: "74.3%", baseline: "65.0%" },
-  { key: "control", value: "78.5%", baseline: "73.0%" },
+  { key: "temporal", value: "74.3%", baseline: "65.0%", emphasis: "lift" },
+  { key: "control", value: "78.5%", baseline: "78.2%", emphasis: "unchanged" },
 ] as const;

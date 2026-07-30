@@ -5,7 +5,7 @@ import {
   TEMPOGUIDE_METRICS,
   TEMPOGUIDE_SLICES,
 } from "@/constants";
-import { translate } from "@/utils";
+import { cn, translate } from "@/utils";
 import type { Language } from "@/types/i18n";
 
 export default function ResearchSection({ language }: { language: Language }) {
@@ -71,6 +71,14 @@ export default function ResearchSection({ language }: { language: Language }) {
             <p className="mt-8 border-l-2 border-primary pl-5 text-foreground-secondary">
               {t("research.mlfa.finding")}
             </p>
+
+            {/* Provenance, not body copy: the two cards draw on different
+                documents, and a reader checking a number needs to know which
+                one to open. Rendered at the same weight as the slice-baseline
+                note below so it reads as a footnote either way. */}
+            <p className="mt-6 text-small text-foreground-muted">
+              {t("research.mlfa.source")}
+            </p>
           </Card>
         </AnimatedSection>
 
@@ -105,26 +113,56 @@ export default function ResearchSection({ language }: { language: Language }) {
               ))}
             </dl>
 
-            {/* The temporal/control comparison, shown as before → after so the
-                control slice is visibly not a regression. */}
+            {/* The two slices carry different claims, so they are not rendered
+                the same way. The temporal slice moved, and reads as a before →
+                after. The control did not move, and that null is the result —
+                striking through its baseline would assert a supersession the
+                paired test explicitly fails to find. */}
             <div className="mt-8 border-t border-border pt-8">
               <h4 className="text-h4 text-foreground">
                 {t("research.tempoguide.slicesTitle")}
               </h4>
               <ul className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
                 {TEMPOGUIDE_SLICES.map((slice) => (
-                  <Card as="li" key={slice.key} nested className="flex items-baseline gap-4">
+                  <Card
+                    as="li"
+                    key={slice.key}
+                    nested
+                    className="flex flex-wrap items-baseline gap-x-4 gap-y-2"
+                  >
                     <span className="grow text-foreground-secondary">
                       {t(`research.tempoguide.slices.${slice.key}`)}
+                      {slice.emphasis === "unchanged" && (
+                        <span className="ml-2 font-mono text-mono-sm text-foreground-muted">
+                          {t("research.tempoguide.sliceUnchanged")}
+                        </span>
+                      )}
                     </span>
-                    <span className="font-mono text-small text-foreground-muted line-through">
-                      {slice.baseline}
-                    </span>
-                    <span aria-hidden="true" className="text-foreground-muted">
-                      →
-                    </span>
-                    <span className="font-mono text-h4 text-secondary">
-                      {slice.value}
+                    {/* The before/after pair is one unit: it wraps to its own
+                        line rather than letting the arrow and the two numbers
+                        break apart from each other on a narrow screen. */}
+                    <span className="flex shrink-0 items-baseline gap-3">
+                      <span
+                        className={cn(
+                          "font-mono text-small text-foreground-muted",
+                          slice.emphasis === "lift" && "line-through"
+                        )}
+                      >
+                        {slice.baseline}
+                      </span>
+                      <span aria-hidden="true" className="text-foreground-muted">
+                        →
+                      </span>
+                      <span
+                        className={cn(
+                          "font-mono text-h4",
+                          slice.emphasis === "lift"
+                            ? "text-secondary"
+                            : "text-foreground-muted"
+                        )}
+                      >
+                        {slice.value}
+                      </span>
                     </span>
                   </Card>
                 ))}
@@ -136,6 +174,10 @@ export default function ResearchSection({ language }: { language: Language }) {
 
             <p className="mt-8 border-l-2 border-secondary pl-5 text-foreground-secondary">
               {t("research.tempoguide.finding")}
+            </p>
+
+            <p className="mt-6 text-small text-foreground-muted">
+              {t("research.tempoguide.source")}
             </p>
           </Card>
         </AnimatedSection>

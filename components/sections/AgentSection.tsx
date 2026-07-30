@@ -111,12 +111,16 @@ export default function AgentSection({ language }: { language: Language }) {
         </AnimatedSection>
 
         <AnimatedSection delay={350} className="mt-10">
+          {/* 2.77:1 — much flatter than the other two diagrams, so the shared
+              640px floor would leave it only ~231px tall. 900px keeps it at
+              roughly the same scale they get and scrolls instead. */}
           <FigureCard
             src={AGENT_DIAGRAM.src}
             alt={t("agent.diagramCaption")}
             width={AGENT_DIAGRAM.width}
             height={AGENT_DIAGRAM.height}
             caption={t("agent.diagramCaption")}
+            minWidth={900}
           />
         </AnimatedSection>
       </div>

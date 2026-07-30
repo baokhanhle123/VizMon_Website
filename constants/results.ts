@@ -21,10 +21,18 @@ export const OVERHEAD_DRIVERS = [
 ] as const;
 
 /**
- * VisEval single-table split, 2,064 natural-language queries. All six systems
- * run under one harness (gpt-4o-mini, temperature 0, 180-second per-query
- * timeout), so the differences are attributable to pipeline design rather than
- * to the underlying model.
+ * VisEval single-table split, scored over 2,064 paraphrase-expanded queries
+ * (688 samples x 3 linguistic variants), per the VizMon paper Sec. 5.1.
+ *
+ * `research.ts` reports 1,588 for VisEval because the MLFA paper subsets the
+ * same split differently, and the two counts do not reconcile: 1,588 is neither
+ * 688 nor a multiple of it. Do not "fix" one number to match the other. Each is
+ * reported here with the study it belongs to, and the site never adds them or
+ * presents one as a recount of the other.
+ *
+ * All six systems run under one harness (gpt-4o-mini, temperature 0, 180-second
+ * per-query timeout), so the differences are attributable to pipeline design
+ * rather than to the underlying model.
  *
  * Quality = Pass Rate x Readability. Tok/q is prompt plus completion tokens
  * per query. ΔQ is quality relative to the plain-prompt baseline.

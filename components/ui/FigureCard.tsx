@@ -9,6 +9,12 @@ interface FigureCardProps {
   /** Rendered below the figure as a `<figcaption>`. */
   caption: string;
   sizes?: string;
+  /**
+   * Width, in px, below which the figure scrolls instead of shrinking. Raise it
+   * for wide, short diagrams: the floor is a width, so the flatter the aspect
+   * ratio the less height — and the less legible text — the same floor buys.
+   */
+  minWidth?: number;
   className?: string;
 }
 
@@ -21,8 +27,9 @@ interface FigureCardProps {
  * panel to sit on (`.on-light`, declared in globals.css).
  *
  * The figure scrolls horizontally on narrow screens rather than shrinking to
- * illegibility — a 2465px-wide pipeline diagram squeezed into 360px is not a
- * smaller diagram, it is an unreadable one.
+ * illegibility — a multi-thousand-pixel pipeline diagram squeezed into 360px is
+ * not a smaller diagram, it is an unreadable one. `minWidth` sets where that
+ * trade tips; see the prop's own note for when to raise it.
  */
 export default function FigureCard({
   src,
@@ -31,11 +38,12 @@ export default function FigureCard({
   height,
   caption,
   sizes = "(max-width: 1200px) 100vw, 1100px",
+  minWidth = 640,
   className,
 }: FigureCardProps) {
   return (
     <figure className={cn("m-0", className)}>
-      {/* Focusable because it scrolls: below ~700px the `min-w` on the image
+      {/* Focusable because it scrolls: below `minWidth` the floor on the image
           makes this a horizontal scroller, and a scrollable region that is
           not in the tab order is unreachable by keyboard. `group` rather than
           `region` so three figures do not add three landmarks to the page. */}
@@ -51,7 +59,10 @@ export default function FigureCard({
           width={width}
           height={height}
           sizes={sizes}
-          className="block h-auto w-full min-w-[640px]"
+          // Inline rather than a `min-w-[...]` class: Tailwind resolves arbitrary
+          // values at build time and cannot see a runtime prop.
+          style={{ minWidth }}
+          className="block h-auto w-full"
         />
       </div>
       <figcaption className="mt-4 text-small text-foreground-secondary">

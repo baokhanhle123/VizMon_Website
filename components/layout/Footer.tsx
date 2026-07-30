@@ -6,11 +6,16 @@ import { NAV_LINKS, SITE } from "@/constants";
 import styles from "@/styles/Footer.module.css";
 
 /**
- * Footer links reuse the navbar's set plus the two sections the navbar omits
- * for width. Deriving from NAV_LINKS keeps the two in step: adding a section
- * to the navbar adds it here automatically.
+ * Footer links reuse the navbar's set plus the sections the navbar omits for
+ * width. Deriving from NAV_LINKS keeps the two in step: adding a section to
+ * the navbar adds it here automatically.
+ *
+ * `#results` is deliberately still absent — it sits directly under `#demo` and
+ * is reached by scrolling, the same argument NAV_LINKS makes for itself.
  */
 const EXTRA_LINKS = [
+  { key: "support", href: "#support" },
+  { key: "demo", href: "#demo" },
   { key: "publications", href: "#publications" },
 ] as const;
 

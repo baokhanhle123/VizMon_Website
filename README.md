@@ -48,7 +48,7 @@ here.
 ```
 app/
   layout.tsx        Fonts, metadata, <html lang>
-  page.tsx          Composes the ten sections
+  page.tsx          Composes the twelve sections
   globals.css       Design tokens (@theme) — the only place colours are defined
   icon.svg          Favicon
 components/

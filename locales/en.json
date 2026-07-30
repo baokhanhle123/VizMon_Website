@@ -59,6 +59,7 @@
       "need": "Know which store holds it, know the schema, write the join and the time window, then choose an encoding that makes the answer legible.",
       "conclusion": "Closing that gap is the whole job. Everything below is in service of it."
     },
+    "questionsLink": "See nine of these put through the running system →",
     "questionsTitle": "Questions VizMon answers directly",
     "questions": [
       "Which user caused the GPU memory spike on node h6_19?",
@@ -87,13 +88,13 @@
     "stackLabel": "Stack"
   },
   "agent": {
-    "title": "Two pipelines, one API",
-    "subtitle": "A question about last week and a question about right now are not variants of one query path. One returns a value; the other returns a handle to something that keeps updating. VizMon keeps them architecturally separate and unifies them only at the response boundary.",
+    "title": "The visualization agent: two pipelines, one API",
+    "subtitle": "One of two agents behind a single gateway. This is the one that answers questions about the cluster — and a question about last week and a question about right now are not variants of one query path. One returns a value; the other returns a handle to something that keeps updating. VizMon keeps them architecturally separate and unifies them only at the response boundary.",
     "sharedHeadTitle": "Shared head",
     "historicalTitle": "Historical pipeline",
-    "historicalSubtitle": "Questions about the past → SQL tier → a rendered chart",
+    "historicalSubtitle": "Five stages · questions about the past → SQL tier → a rendered chart",
     "realtimeTitle": "Real-time pipeline",
-    "realtimeSubtitle": "Questions about the present → streaming tier → a live panel",
+    "realtimeSubtitle": "Four stages · questions about the present → streaming tier → a live panel",
     "stages": {
       "introspection": {
         "title": "Schema introspection",
@@ -137,11 +138,7 @@
       },
       "embedUrl": {
         "title": "Build the embed URL",
-        "description": "The service returns an embeddable panel URL, assembled with the requested time range and refresh interval."
-      },
-      "livePanel": {
-        "title": "Live panel",
-        "description": "This lane's artefact is the URL itself rather than an image: the panel keeps refreshing long after the request completes."
+        "description": "The service returns an embeddable panel URL, assembled with the requested time range and refresh interval. Where the lane ends is the point: its artefact is the URL itself rather than an image, so the panel keeps refreshing long after the request completes."
       }
     },
     "guaranteesTitle": "What constrains the model",
@@ -166,6 +163,116 @@
     "diagramCaption": "The agent's two lanes. A question is introspected against both stores and routed by an LLM classifier. The historical lane generates SQL, executes it, profiles the result and emits plotting code rendered to an SVG; the real-time lane compiles a panel configuration into a query, pushes it to the dashboard service and returns an embed URL. Both converge on one JSON response.",
     "responseTitle": "One response shape",
     "responseDescription": "Both lanes return the same envelope: which pipeline ran, the rendered chart or the panel URL, and the classifier's reasoning — surfaced rather than hidden, so a routing decision can be audited after the fact."
+  },
+  "rag": {
+    "title": "The second agent: questions about the system itself",
+    "subtitle": "Half of what an operator asks is not about the cluster. “What does the Collect Agent do?”, “which fields does the eBPF collector emit?”, “how do I configure a new tag?” — these are questions about the software, and the right substrate is the manual, not the telemetry. A general-purpose model is the wrong tool here: it has never seen this manual and will answer anyway. So the second agent is built to answer only from the document, and to show its work.",
+    "commitmentsTitle": "Three commitments",
+    "commitments": {
+      "grounding": {
+        "title": "Grounding over fluency",
+        "description": "The system prompt permits exactly one source — the retrieved passages — and makes refusal a first-class outcome rather than a fallback. “The manual does not cover this” is a correct answer; a fluent invention is not."
+      },
+      "citation": {
+        "title": "Citation, not assertion",
+        "description": "Every answer carries the page numbers and section paths it was built from. The agent does not ask to be trusted on its own account; it inherits whatever trust the operator already places in the manual, and makes any gap between the two visible."
+      },
+      "streaming": {
+        "title": "Streaming, not batch",
+        "description": "There is one endpoint and it streams. A caller wanting a single object can assemble the stream locally; the converse is impossible, and two response shapes would mean two code paths and two sets of failure modes."
+      }
+    },
+    "ingestTitle": "Ingestion path",
+    "ingestSubtitle": "Once per deployment → a vector index on disk",
+    "queryTitle": "Query path",
+    "querySubtitle": "Once per request → a streamed, cited answer",
+    "stages": {
+      "parse": {
+        "title": "Parse to Markdown with provenance",
+        "description": "The parser choice is dictated by the citation contract. A naive PDF-to-text pass loses the two things a citation needs — the page number and the section path — so the manual is converted page by page with both attached, and headings maintain a running section stack inherited by every block beneath them."
+      },
+      "chunk": {
+        "title": "Chunk hierarchically",
+        "description": "Chunk size decides what a retrieval can return: too large loses resolution, too small severs a procedure in half. Blocks are windowed to a token budget with overlap so a procedure spanning a boundary survives it, and tables are emitted whole — a model handed data rows without their header cannot recover what the columns meant."
+      },
+      "embed": {
+        "title": "Embed the passages",
+        "description": "Dense vectors rather than keyword search, because retrieval has to match meaning: an operator asking “how do I add a new metric?” needs a section titled “Extending the Collect Agent”, which shares almost no words with the question."
+      },
+      "upsert": {
+        "title": "Upsert under a deterministic identity",
+        "description": "Each chunk's id is derived from its source, section path and position, so re-ingesting an unchanged manual is a no-op and a localised edit rewrites only the chunks it touched. Fixing a typo and re-running cannot leave an old and a new answer competing for retrieval."
+      },
+      "embedQuestion": {
+        "title": "Embed the question",
+        "description": "Through the same model as the corpus, so questions and passages live in one space."
+      },
+      "retrieve": {
+        "title": "Top-k dense retrieval",
+        "description": "The vector index is the only state that crosses requests, and the only state that survives a restart. Everything else is rebuilt per request."
+      },
+      "rerank": {
+        "title": "Rerank",
+        "description": "A passthrough today, but a fully wired seam: single-vector retrieval has known failure modes — near-misses, query-side polysemy — that a cross-encoder repairs. Substituting one is a constructor argument, not a rewrite."
+      },
+      "prepare": {
+        "title": "Format context and citations",
+        "description": "The reranked chunks become two things at once: numbered context blocks carrying their own page and section path, and the citation list that will be emitted first. Blocks are ordered by retrieval rank, so the strongest evidence leads."
+      },
+      "stream": {
+        "title": "Stream the answer",
+        "description": "Generation sits deliberately outside the orchestration graph — token deltas are a continuous signal, awkward to thread through machinery built for discrete state transitions — so the route forwards them straight to the client."
+      }
+    },
+    "protocolTitle": "The citation event arrives first",
+    "protocolDescription": "The stream has a fixed grammar, and its ordering is the point: citations are fully formed before a single token is yielded.",
+    "events": {
+      "citation": {
+        "order": "first",
+        "description": "The full citation list — chunk id, page and section path for every passage that will be used."
+      },
+      "token": {
+        "order": "repeated",
+        "description": "One content delta. Many per response."
+      },
+      "done": {
+        "order": "last, on success",
+        "description": "An empty marker signalling normal completion."
+      },
+      "error": {
+        "order": "last, on failure",
+        "description": "A single message that terminates the stream. Errors are terminal rather than interleaved — a partial answer carrying an error indicator is harder to reason about than a clean failure."
+      }
+    },
+    "startupTitle": "It refuses to start without its corpus",
+    "startupDescription": "The index is the deployment. If the collection is missing, the agent fails loudly at startup instead of booting and answering “I don't know” to everything — because an agent with no corpus and an agent whose corpus lacks the answer are indistinguishable from the outside, and only one of them is a bug you can find.",
+    "stackLabel": "Stack",
+    "sourceNote": "Source: master's thesis. This agent is not reported in either SoMeT 2026 paper.",
+    "diagramCaption": "The RAG Support Agent's two paths, joined at the vector index. The offline ingestion pipeline converts the user manual into embedded passages carrying page and section provenance; the online query pipeline embeds the question, retrieves and reranks passages, formats them into context plus a citation list, and streams a grounded answer over Server-Sent Events."
+  },
+  "demo": {
+    "title": "Nine questions, asked of the running system",
+    "subtitle": "The argument so far is that wording alone should decide which store answers a question. Here it is, tested: nine operator questions put through the deployed agent, each shown with the classifier's verdict, the tier it routed to, and the chart that came back. Cases 2 and 8 are the pair to read together — the same comparison across the same nodes, differing only in tense, and answered by different databases in different query languages.",
+    "verdictLabel": "Verdict",
+    "routeLabel": "Route",
+    "chartLabel": "Chart",
+    "historicalTitle": "Six questions naming a backward window",
+    "historicalSubtitle": "Classified historical — a static chart from the analytical tier",
+    "realtimeTitle": "Three questions in the present tense",
+    "realtimeSubtitle": "Classified realtime — a live panel from the streaming tier",
+    "scopeNote": "This is qualitative evidence: it shows the classifier routing each question to the tier its temporal scope calls for, and the rendered chart matching what was asked. It is not a measured accuracy figure. Evaluation against production query traffic is future work, and is named as such in the thesis. Source: master's thesis, Table B.1 and Figure B.3; neither SoMeT 2026 paper reports this battery.",
+    "screenAlt": "The agent's answer to “{question}” — {chart}, rendered from the {verdict} pipeline.",
+    "cases": {
+      "nodeAverage": { "question": "Show average CPU usage on node 2 over the last day" },
+      "compareNodes": { "question": "Compare average CPU usage across all nodes over the last day" },
+      "topThree": { "question": "Top 3 nodes by average GPU utilization over the last week" },
+      "nodeSeries": { "question": "Show CPU usage for node h6_19 over the last day" },
+      "dailyMemory": { "question": "Show daily average memory usage for node 3 over the last week" },
+      "perUser": { "question": "Total CPU time per user over the last day" },
+      "gpuMemory": { "question": "Show current GPU memory usage" },
+      "liveCpu": { "question": "Show live CPU utilization across nodes right now" },
+      "gpuTemperature": { "question": "Monitor real-time GPU temperature" }
+    }
   },
   "product": {
     "title": "The system in use",
@@ -228,9 +335,9 @@
         "description": "The one lever that matters: validate-only to the full five-stage pipeline moves collector memory by an order of magnitude — still under 2% of the host."
       }
     },
-    "overheadCaption": "Substrate overhead across the four cost drivers, each with a CPU and a memory panel.",
+    "overheadCaption": "Substrate overhead across the four cost drivers, each with a CPU and a memory panel. CA and CN denote the Collect Agent and the Compute Node Agent; Host and Proc denote host-level and per-process measurements.",
     "benchmarkTitle": "Chart generation on VisEval",
-    "benchmarkSubtitle": "2,064 natural-language queries. All six systems run under one harness — same model, same temperature, same per-query timeout — so the differences reflect pipeline design rather than the underlying model.",
+    "benchmarkSubtitle": "2,064 paraphrase-expanded queries — 688 samples asked three ways each, so a system cannot pass by matching one phrasing. All six run under one harness — same model, same temperature, same per-query timeout — so the differences reflect pipeline design rather than the underlying model. The schemas are generic relational data rather than HPC telemetry, which is deliberate: it isolates chart-generation competence from the classifier and the real-time pipeline.",
     "columns": {
       "system": "System",
       "paradigm": "Paradigm",
@@ -247,11 +354,11 @@
     "tableLabel": "VisEval benchmark comparison",
     "oursLabel": "This work",
     "baselineLabel": "Baseline",
-    "takeaway": "The pipeline leads on pass rate and composite quality while matching the field on readability. It is not free: retrieval-augmented SQL and the output rules cost roughly 1.7× the tokens and 1.4× the latency of a plain prompt. That trade is stated rather than buried — for an operator diagnosing a cluster, a correct chart in ten seconds beats a wrong one in seven."
+    "takeaway": "The pipeline leads on pass rate and composite quality while matching the field on readability. It is not free: retrieval-augmented SQL and the output rules cost roughly 1.7× the tokens and 1.4× the latency of a plain prompt. That trade is stated rather than buried — for an operator diagnosing a cluster, a correct chart in ten seconds beats a wrong one in seven. Both studies on this page are module-level. They measure the substrate and the chart-generation core separately; evaluating the integrated system — classifier dispatch, real-time pipeline correctness, and end-to-end latency against live HPC telemetry — is the next step, and has not been done yet."
   },
   "research": {
     "title": "The research behind the agent",
-    "subtitle": "Building the visualization layer meant first fixing how these systems are measured. Two contributions came out of that, and both feed back into what VizMon ships.",
+    "subtitle": "Building the visualization layer meant first fixing how these systems are measured. Two contributions came out of that, and they sit at different distances from the product: MLFA is the instrument the measurements above were taken with, while TempoGuide-VR is the method those measurements pointed to next. What VizMon ships today is the retrieval-augmented pipeline benchmarked in the previous section.",
     "mlfa": {
       "label": "Evaluation framework",
       "title": "MLFA — multi-level, format-agnostic evaluation",
@@ -272,11 +379,12 @@
       },
       "metrics": {
         "systems": "Systems evaluated, spanning rule-based, neural and LLM paradigms",
-        "queries": "Benchmark queries across nvBench and VisEval",
+        "queries": "Benchmark queries scored, across nvBench and VisEval",
         "calibration": "Extractor agreement with the deterministic parser on gold specifications",
         "correction": "Correction to axis accuracy once measured semantically rather than syntactically"
       },
-      "finding": "The headline result is a measurement artefact, not a capability gap. Reading axis accuracy from an abstract syntax tree systematically underestimated code-emitting systems: actual x-axis accuracy on LLM-generated plotting code is 67–85%, against 8–24% under AST-based scoring. Much of the published cross-paradigm gap was a property of the evaluator."
+      "finding": "The published ranking turned out to be partly a measurement artefact. Reading axis accuracy from an abstract syntax tree systematically underestimated code-emitting systems: actual x-axis accuracy on LLM-generated plotting code is 67–85%, against 8–24% under AST-based scoring. Correcting that narrows the cross-paradigm gap substantially — but it does not close it. The gap is real and architectural, and neural systems still lead at every level, on both benchmarks, at a fraction of the latency and cost.",
+      "source": "Source: “A Cross-Paradigm Performance Study of Text-to-Visualization Systems”, SoMeT 2026."
     },
     "tempoguide": {
       "label": "Method",
@@ -288,13 +396,15 @@
         "control": "Non-temporal control"
       },
       "sliceBaseline": "baseline",
+      "sliceUnchanged": "(unchanged)",
       "metrics": {
         "pass": "Pass rate on the VisEval single-table split",
         "invalid": "Invalid charts — the lowest of any system measured",
         "quality": "Composite quality score",
         "tokens": "Tokens per query"
       },
-      "finding": "The control slice is what makes the result meaningful. A method that lifted temporal queries by constraining every query would show up as a regression on non-temporal ones; instead both improve. And it beats generic self-refinement on pass rate while spending roughly half the tokens, because verifying a rendered chart is cheaper and more reliable than asking a model to re-read its own code."
+      "finding": "The control slice is what makes the result meaningful, and it is meaningful precisely because nothing happens to it. A method that lifted temporal queries by constraining every query would pay for it with a regression on non-temporal ones; here the matched control is statistically unchanged — the paired test against the analyzer-only arm cannot distinguish it from zero. The gain is where the checks fire and nowhere else. And it beats generic self-refinement on pass rate while spending roughly half the tokens, because verifying a rendered chart is cheaper and more reliable than asking a model to re-read its own code.",
+      "source": "Source: master's thesis, Table 6.8. TempoGuide-VR is not reported in either SoMeT 2026 paper, and is not part of the pipeline benchmarked above."
     }
   },
   "publications": {
@@ -332,11 +442,11 @@
     "affiliationTitle": "Affiliations",
     "affiliations": {
       "faculty": "Faculty of Computer Science and Engineering, HCMUT, VNU-HCM",
-      "hpcc": "High Performance Computing Laboratory (HPCC)",
+      "hpcc": "High Performance Computing Laboratory",
       "aist": "Advanced Institute of Interdisciplinary Science and Technology"
     },
     "grantLabel": "Funding",
-    "grantPrefix": "This research is funded by"
+    "grantPrefix": "The VizMon monitoring work is funded by"
   },
   "cta": {
     "title": "Questions about the work?",
@@ -352,6 +462,8 @@
       "problem": "Problem",
       "architecture": "Architecture",
       "agent": "Agent",
+      "support": "Support agent",
+      "demo": "Demonstration",
       "product": "Product",
       "research": "Research",
       "publications": "Publications",

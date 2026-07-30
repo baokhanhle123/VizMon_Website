@@ -89,6 +89,18 @@ export default function ProblemSection({ language }: { language: Language }) {
                 </li>
               ))}
             </ul>
+            {/* These three are a teaser, and one of them ("which user caused
+                the spike") is not in the demonstrated battery. Link rather
+                than imply, so the claim stays exactly as large as the
+                evidence: nine of these were actually run. */}
+            <p className="mt-4 text-small text-foreground-secondary">
+              <a
+                href="#demo"
+                className="text-primary underline underline-offset-4 transition-colors hover:text-primary-light"
+              >
+                {t("problem.questionsLink")}
+              </a>
+            </p>
           </Card>
         </AnimatedSection>
       </div>
