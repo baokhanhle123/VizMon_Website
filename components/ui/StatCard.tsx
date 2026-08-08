@@ -13,6 +13,8 @@ interface StatCardProps {
   tone?: SignalTone;
   /** Renders without the card surface, for use inside an existing card. */
   bare?: boolean;
+  /** `sm` for a supporting row of figures; `md` when the number is the point. */
+  size?: "sm" | "md";
   className?: string;
 }
 
@@ -34,6 +36,7 @@ export default function StatCard({
   label,
   tone = "neutral",
   bare = false,
+  size = "md",
   className,
 }: StatCardProps) {
   return (
@@ -46,13 +49,14 @@ export default function StatCard({
     >
       <p
         className={cn(
-          "font-mono text-4xl leading-none font-bold tracking-tight",
+          "font-mono leading-none font-bold tracking-tight",
+          size === "sm" ? "text-3xl" : "text-4xl",
           TONE_CLASS[tone]
         )}
       >
         {value}
       </p>
-      <p className="mt-3 text-small text-foreground-secondary">{label}</p>
+      <p className="measure mt-3 text-small text-foreground-secondary">{label}</p>
     </div>
   );
 }

@@ -1,15 +1,18 @@
 import {
   AnimatedSection,
   Card,
+  Claim,
+  Detail,
   FigureCard,
   MetricTable,
-  SectionTitle,
+  SectionHeader,
 } from "@/components/ui";
 import {
   OVERHEAD_DRIVERS,
   OVERHEAD_FIGURE,
   VISEVAL_COLUMNS,
   VISEVAL_ROWS,
+  sectionOrdinal,
 } from "@/constants";
 import { translate } from "@/utils";
 import type { BenchmarkRow } from "@/types";
@@ -26,13 +29,21 @@ export default function ResultsSection({ language }: { language: Language }) {
     <section id="results" className="section-padding border-b border-border">
       <div className="section-container">
         <AnimatedSection>
-          <SectionTitle title={t("results.title")} subtitle={t("results.subtitle")} />
+          <SectionHeader
+            ordinal={sectionOrdinal("results")}
+            label={t("rail.results")}
+            title={t("results.title")}
+            deck={t("results.deck")}
+          />
         </AnimatedSection>
 
         {/* Study 1 — is the substrate cheap enough to run everywhere? */}
         <AnimatedSection delay={100}>
-          <h3 className="text-h3 text-foreground">{t("results.overheadTitle")}</h3>
-          <p className="mt-3 max-w-3xl text-foreground-secondary">
+          <h3 className="font-serif text-h3 text-foreground">
+            {t("results.overheadTitle")}
+          </h3>
+          <Claim claim={t("results.overheadClaim")} className="mt-6" />
+          <p className="measure mt-6 text-small text-foreground-secondary">
             {t("results.overheadSubtitle")}
           </p>
 
@@ -57,7 +68,7 @@ export default function ResultsSection({ language }: { language: Language }) {
         <AnimatedSection delay={200} className="mt-10">
           <FigureCard
             src={OVERHEAD_FIGURE.src}
-            alt={t("results.overheadCaption")}
+            alt={t("results.overheadAlt")}
             width={OVERHEAD_FIGURE.width}
             height={OVERHEAD_FIGURE.height}
             caption={t("results.overheadCaption")}
@@ -66,10 +77,16 @@ export default function ResultsSection({ language }: { language: Language }) {
 
         {/* Study 2 — is the chart-generation core competitive? */}
         <AnimatedSection delay={100} className="mt-20">
-          <h3 className="text-h3 text-foreground">{t("results.benchmarkTitle")}</h3>
-          <p className="mt-3 max-w-3xl text-foreground-secondary">
+          <h3 className="font-serif text-h3 text-foreground">
+            {t("results.benchmarkTitle")}
+          </h3>
+          <Claim claim={t("results.benchmarkClaim")} className="mt-6" />
+          <p className="measure mt-6 text-small text-foreground-secondary">
             {t("results.benchmarkSubtitle")}
           </p>
+          <Detail summary={t("common.method")} className="mt-6 max-w-2xl">
+            <p>{t("results.benchmarkDetail")}</p>
+          </Detail>
 
           <MetricTable
             className="mt-8"
@@ -86,9 +103,24 @@ export default function ResultsSection({ language }: { language: Language }) {
         {/* States the cost as well as the win. A results section that only
             reports the favourable columns is not a results section. */}
         <AnimatedSection delay={200} className="mt-8">
-          <Card className="border-l-4 border-l-primary md:p-8">
-            <p className="text-foreground-secondary">{t("results.takeaway")}</p>
+          <Card className="border-l-4 border-l-signal-warn md:p-8">
+            <h4 className="text-h4 text-foreground">{t("results.costTitle")}</h4>
+            <p className="measure mt-3 text-foreground-secondary">
+              {t("results.cost")}
+            </p>
+            <Detail summary={t("results.costDetailLabel")} className="mt-6">
+              <p>{t("results.costDetail")}</p>
+            </Detail>
           </Card>
+        </AnimatedSection>
+
+        {/* Promoted out of the end of the takeaway paragraph, where it was the
+            last clause of a 108-word block. What these two studies do *not*
+            cover is a claim in its own right and is rendered as one. */}
+        <AnimatedSection delay={250} className="mt-6">
+          <p className="measure text-small text-foreground-muted">
+            {t("results.scopeNote")}
+          </p>
         </AnimatedSection>
       </div>
     </section>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState, useSyncExternalStore } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { NAV_LINKS, NAVBAR_CONFIG, SITE } from "@/constants";
 import styles from "@/styles/Navbar.module.css";
@@ -19,7 +19,36 @@ const getIsScrolledOnServer = () => false;
 export default function Navbar() {
   const { t } = useLanguage();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<string | null>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+
+  // Which listed section is currently being read, so the navbar answers "where
+  // am I" on a twelve-section page. Empty until the effect runs, which is what
+  // keeps the server and the first client render identical.
+  //
+  // `rootMargin` pulls the observation band to a strip near the top of the
+  // viewport: without it a tall section is "intersecting" for thousands of
+  // pixels and two sections are active at once. Sections not in NAV_LINKS
+  // simply leave nothing highlighted, which is honest — the alternative is
+  // highlighting a link for a section the reader is not in.
+  useEffect(() => {
+    const sections = NAV_LINKS.map((link) =>
+      document.querySelector(link.href)
+    ).filter((el): el is Element => el !== null);
+    if (sections.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActiveSection(`#${entry.target.id}`);
+        }
+      },
+      { rootMargin: `-${NAVBAR_CONFIG.NAVBAR_HEIGHT}px 0px -70% 0px` }
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
 
   // `useSyncExternalStore` is the right tool for reading a browser API during
   // render: it gives React a server snapshot for SSR and subscribes for
@@ -72,7 +101,12 @@ export default function Navbar() {
             <a
               key={link.key}
               href={link.href}
-              className={styles.navLink}
+              className={`${styles.navLink} ${
+                activeSection === link.href ? styles.navLinkActive : ""
+              }`}
+              // `location` rather than `page`: these are in-page anchors, so
+              // the reader is at that place on the current page, not on it.
+              aria-current={activeSection === link.href ? "location" : undefined}
               onClick={(e) => handleNavClick(e, link.href)}
             >
               {t(`nav.${link.key}`)}

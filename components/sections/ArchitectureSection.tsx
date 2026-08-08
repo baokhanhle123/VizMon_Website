@@ -1,8 +1,10 @@
 import {
   AnimatedSection,
   Card,
+  Claim,
+  Detail,
   FigureCard,
-  SectionTitle,
+  SectionHeader,
   TechChip,
 } from "@/components/ui";
 import {
@@ -11,7 +13,11 @@ import {
   ServerIcon,
   type IconProps,
 } from "@/components/ui/icons";
-import { ARCHITECTURE_DIAGRAM, ARCHITECTURE_LAYERS } from "@/constants";
+import {
+  ARCHITECTURE_DIAGRAM,
+  ARCHITECTURE_LAYERS,
+  sectionOrdinal,
+} from "@/constants";
 import { translate } from "@/utils";
 import type { Language } from "@/types/i18n";
 
@@ -31,13 +37,27 @@ export default function ArchitectureSection({ language }: { language: Language }
     >
       <div className="section-container">
         <AnimatedSection>
-          <SectionTitle
+          <SectionHeader
+            ordinal={sectionOrdinal("architecture")}
+            label={t("rail.architecture")}
             title={t("architecture.title")}
-            subtitle={t("architecture.subtitle")}
+            deck={t("architecture.deck")}
           />
         </AnimatedSection>
 
-        <AnimatedSection delay={100}>
+        <AnimatedSection delay={100} className="mb-12">
+          <Claim
+            claim={t("architecture.claim")}
+            evidence={[
+              {
+                label: t("architecture.evidence.measuredLabel"),
+                text: t("architecture.evidence.measured"),
+              },
+            ]}
+          />
+        </AnimatedSection>
+
+        <AnimatedSection delay={150}>
           <ol className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             {ARCHITECTURE_LAYERS.map((layer, index) => {
               const Icon = LAYER_ICONS[layer.key];
@@ -55,6 +75,11 @@ export default function ArchitectureSection({ language }: { language: Language }
                   <p className="mt-3 grow text-small text-foreground-secondary">
                     {t(`architecture.layers.${layer.key}.description`)}
                   </p>
+
+                  <Detail summary={t("common.why")} className="mt-6">
+                    <p>{t(`architecture.layers.${layer.key}.detail`)}</p>
+                  </Detail>
+
                   <div className="mt-6 border-t border-border pt-4">
                     <p className="sr-only">{t("architecture.stackLabel")}</p>
                     <ul className="flex flex-wrap gap-2">
@@ -74,7 +99,7 @@ export default function ArchitectureSection({ language }: { language: Language }
         <AnimatedSection delay={200} className="mt-10">
           <FigureCard
             src={ARCHITECTURE_DIAGRAM.src}
-            alt={t("architecture.diagramCaption")}
+            alt={t("architecture.diagramAlt")}
             width={ARCHITECTURE_DIAGRAM.width}
             height={ARCHITECTURE_DIAGRAM.height}
             caption={t("architecture.diagramCaption")}

@@ -6,7 +6,12 @@ interface FigureCardProps {
   alt: string;
   width: number;
   height: number;
-  /** Rendered below the figure as a `<figcaption>`. */
+  /**
+   * Rendered below the figure as a visible `<figcaption>`. Keep it to a line or
+   * two — it names the figure. The full description of what the figure *shows*
+   * belongs in `alt`, which assistive technology reads and which is not bound
+   * by how much text should sit under an image.
+   */
   caption: string;
   sizes?: string;
   /**
@@ -65,7 +70,7 @@ export default function FigureCard({
           className="block h-auto w-full"
         />
       </div>
-      <figcaption className="mt-4 text-small text-foreground-secondary">
+      <figcaption className="measure mt-4 text-small text-foreground-secondary">
         {caption}
       </figcaption>
     </figure>

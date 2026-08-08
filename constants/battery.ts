@@ -125,3 +125,28 @@ export const HISTORICAL_CASES = BATTERY_CASES.filter(
 export const REALTIME_CASES = BATTERY_CASES.filter(
   (c) => c.verdict === "realtime"
 );
+
+/**
+ * The cases the hero cycles through, in order.
+ *
+ * TC2 and TC8 lead, and they lead adjacently: they ask for the same comparison
+ * across the same nodes and differ only in tense, so watching one follow the
+ * other is the dispatch claim happening in front of the reader rather than
+ * being asserted at them. TC3 and TC9 follow to show the routing holds for
+ * questions that are not a matched pair.
+ *
+ * The hero mounts these images one at a time as the cycle reaches them, so a
+ * visitor who never scrolls past the fold pays for one capture, not four.
+ */
+const HERO_CASE_IDS = ["TC2", "TC8", "TC3", "TC9"] as const;
+
+export const HERO_CASES: readonly BatteryCase[] = HERO_CASE_IDS.map((id) => {
+  const found = BATTERY_CASES.find((c) => c.id === id);
+  if (!found) {
+    throw new Error(
+      `HERO_CASE_IDS names ${id}, which is not in BATTERY_CASES. Renaming or ` +
+        `removing a case must update both.`
+    );
+  }
+  return found;
+});

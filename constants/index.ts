@@ -2,7 +2,13 @@
  * Constants barrel export for the VizMon site.
  */
 
-export { NAV_LINKS, NAVBAR_CONFIG } from "./navigation";
+export {
+  NAV_LINKS,
+  NAVBAR_CONFIG,
+  PAGE_SECTIONS,
+  RAIL_SECTIONS,
+  sectionOrdinal,
+} from "./navigation";
 export {
   LANGUAGE_COOKIE,
   LANGUAGE_COOKIE_MAX_AGE,
@@ -31,8 +37,9 @@ export {
   BATTERY_CASES,
   HISTORICAL_CASES,
   REALTIME_CASES,
+  HERO_CASES,
 } from "./battery";
-export { APP_SCREENS, HERO_SCREEN } from "./screens";
+export { APP_SCREENS } from "./screens";
 export {
   OVERHEAD_DRIVERS,
   VISEVAL_ROWS,

@@ -47,7 +47,9 @@
 }
 
 .navLink {
-  color: var(--color-foreground);
+  /* One step down the text ramp so `.navLinkActive` has somewhere to come up
+     from — see the note on that class below. */
+  color: var(--color-foreground-secondary);
   text-decoration: none;
   font-weight: 500;
   font-size: 0.95rem;
@@ -71,6 +73,19 @@
 }
 
 .navLink:hover::after {
+  width: 100%;
+}
+
+/* The section currently being read, set by the observer in Navbar.tsx. On a
+   twelve-section page the navbar is the only persistent answer to "where am
+   I", so links rest one step down in the text ramp (see `.navLink` above) and
+   the active one comes up to full strength — the underline alone was too quiet
+   to read as state. */
+.navLinkActive {
+  color: var(--color-foreground);
+}
+
+.navLinkActive::after {
   width: 100%;
 }
 

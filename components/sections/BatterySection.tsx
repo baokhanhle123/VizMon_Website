@@ -2,10 +2,11 @@ import {
   AnimatedSection,
   BrowserFrame,
   Card,
-  SectionTitle,
+  Claim,
+  SectionHeader,
   TechChip,
 } from "@/components/ui";
-import { HISTORICAL_CASES, REALTIME_CASES } from "@/constants";
+import { HISTORICAL_CASES, REALTIME_CASES, sectionOrdinal } from "@/constants";
 import { cn, translate } from "@/utils";
 import type { BatteryCase } from "@/types";
 import type { Language } from "@/types/i18n";
@@ -37,7 +38,18 @@ export default function BatterySection({ language }: { language: Language }) {
     <section id="demo" className="section-padding border-b border-border">
       <div className="section-container">
         <AnimatedSection>
-          <SectionTitle title={t("demo.title")} subtitle={t("demo.subtitle")} />
+          <SectionHeader
+            ordinal={sectionOrdinal("demo")}
+            label={t("rail.demo")}
+            title={t("demo.title")}
+            deck={t("demo.deck")}
+          />
+        </AnimatedSection>
+
+        {/* TC2 and TC8 are the pair the section exists for, so the claim names
+            them rather than leaving a reader to notice the coincidence. */}
+        <AnimatedSection delay={50} className="mb-12">
+          <Claim claim={t("demo.claim")} />
         </AnimatedSection>
 
         {GROUPS.map((group, groupIndex) => {
@@ -121,7 +133,7 @@ export default function BatterySection({ language }: { language: Language }) {
         })}
 
         <AnimatedSection delay={300} className="mt-10">
-          <p className="border-l-2 border-border pl-5 text-small text-foreground-secondary">
+          <p className="measure border-l-2 border-border pl-5 text-small text-foreground-secondary">
             {t("demo.scopeNote")}
           </p>
         </AnimatedSection>

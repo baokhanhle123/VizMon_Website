@@ -1,8 +1,10 @@
 import {
   AnimatedSection,
   Card,
+  Claim,
+  Detail,
   FigureCard,
-  SectionTitle,
+  SectionHeader,
   StageList,
   TechChip,
 } from "@/components/ui";
@@ -14,14 +16,37 @@ import {
   RAG_QUERY_STAGES,
   RAG_SSE_EVENTS,
   RAG_STACK,
+  sectionOrdinal,
 } from "@/constants";
 import { translate } from "@/utils";
 import type { Language } from "@/types/i18n";
+import type { PipelineStage } from "@/types";
 
 export default function RagSection({ language }: { language: Language }) {
   const t = (key: string) => translate(language, key);
   const stageTitle = (key: string) => t(`rag.stages.${key}.title`);
-  const stageDescription = (key: string) => t(`rag.stages.${key}.description`);
+
+  /**
+   * The reasoning for a whole lane, in one disclosure.
+   *
+   * This section documents a second, supporting agent, and at nine expanded
+   * stage descriptions it was the longest on the page — longer than the hero,
+   * the problem and the architecture combined, for work that appears in neither
+   * SoMeT paper. The stages are shown as a sequence, which is what a reader
+   * needs from them, and the reasoning is here for anyone who wants it.
+   */
+  const laneDetail = (stages: readonly PipelineStage[]) => (
+    <Detail summary={t("common.stages")} className="mt-6">
+      {stages.map((stage) => (
+        <p key={stage.id}>
+          <span className="font-semibold text-foreground">
+            {stageTitle(stage.key)}.
+          </span>{" "}
+          {t(`rag.stages.${stage.key}.detail`)}
+        </p>
+      ))}
+    </Detail>
+  );
 
   return (
     <section
@@ -30,10 +55,33 @@ export default function RagSection({ language }: { language: Language }) {
     >
       <div className="section-container">
         <AnimatedSection>
-          <SectionTitle title={t("rag.title")} subtitle={t("rag.subtitle")} />
+          <SectionHeader
+            ordinal={sectionOrdinal("support")}
+            label={t("rail.support")}
+            title={t("rag.title")}
+            deck={t("rag.deck")}
+          />
         </AnimatedSection>
 
-        <AnimatedSection delay={100}>
+        <AnimatedSection delay={100} className="mb-12">
+          <Claim
+            claim={t("rag.claim")}
+            evidence={[
+              {
+                label: t("rag.evidence.groundedLabel"),
+                text: t("rag.evidence.grounded"),
+                accent: "secondary",
+              },
+              {
+                label: t("rag.evidence.citedLabel"),
+                text: t("rag.evidence.cited"),
+                accent: "secondary",
+              },
+            ]}
+          />
+        </AnimatedSection>
+
+        <AnimatedSection delay={150}>
           <h3 className="mb-6 text-h4 text-foreground">
             {t("rag.commitmentsTitle")}
           </h3>
@@ -58,7 +106,7 @@ export default function RagSection({ language }: { language: Language }) {
         <AnimatedSection delay={200} className="mt-10">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <Card className="md:p-8">
-              <p className="font-mono text-mono-sm text-primary">
+              <p className="font-mono text-mono-sm tracking-widest text-primary uppercase">
                 {t("rag.ingestSubtitle")}
               </p>
               <h3 className="mt-2 text-h4 text-foreground">
@@ -68,14 +116,15 @@ export default function RagSection({ language }: { language: Language }) {
                 <StageList
                   stages={RAG_INGEST_STAGES}
                   titleFor={stageTitle}
-                  descriptionFor={stageDescription}
                   tone="primary"
+                  compact
                 />
               </div>
+              {laneDetail(RAG_INGEST_STAGES)}
             </Card>
 
             <Card className="md:p-8">
-              <p className="font-mono text-mono-sm text-secondary">
+              <p className="font-mono text-mono-sm tracking-widest text-secondary uppercase">
                 {t("rag.querySubtitle")}
               </p>
               <h3 className="mt-2 text-h4 text-foreground">
@@ -85,10 +134,11 @@ export default function RagSection({ language }: { language: Language }) {
                 <StageList
                   stages={RAG_QUERY_STAGES}
                   titleFor={stageTitle}
-                  descriptionFor={stageDescription}
                   tone="secondary"
+                  compact
                 />
               </div>
+              {laneDetail(RAG_QUERY_STAGES)}
             </Card>
           </div>
         </AnimatedSection>
@@ -99,7 +149,7 @@ export default function RagSection({ language }: { language: Language }) {
               <h3 className="text-h4 text-foreground">
                 {t("rag.protocolTitle")}
               </h3>
-              <p className="mt-3 text-foreground-secondary">
+              <p className="measure mt-3 text-small text-foreground-secondary">
                 {t("rag.protocolDescription")}
               </p>
               {/* An <ol> because the sequence is the contract — these four
@@ -130,10 +180,14 @@ export default function RagSection({ language }: { language: Language }) {
               <h3 className="text-h4 text-foreground">
                 {t("rag.startupTitle")}
               </h3>
-              <p className="mt-3 text-foreground-secondary">
+              <p className="measure mt-3 text-small text-foreground-secondary">
                 {t("rag.startupDescription")}
               </p>
-              <h4 className="mt-8 font-mono text-mono-sm text-foreground-muted">
+              <Detail summary={t("common.why")} className="mt-6">
+                <p>{t("rag.startupDetail")}</p>
+              </Detail>
+
+              <h4 className="mt-8 font-mono text-mono-sm tracking-widest text-foreground-muted uppercase">
                 {t("rag.stackLabel")}
               </h4>
               <ul className="mt-3 flex flex-wrap gap-2">
@@ -150,7 +204,7 @@ export default function RagSection({ language }: { language: Language }) {
         <AnimatedSection delay={300} className="mt-10">
           <FigureCard
             src={RAG_DIAGRAM.src}
-            alt={t("rag.diagramCaption")}
+            alt={t("rag.diagramAlt")}
             width={RAG_DIAGRAM.width}
             height={RAG_DIAGRAM.height}
             caption={t("rag.diagramCaption")}
@@ -161,7 +215,7 @@ export default function RagSection({ language }: { language: Language }) {
             paper, so it says so — a reader tracing a claim needs to know
             which document to open. */}
         <AnimatedSection delay={350} className="mt-6">
-          <p className="text-small text-foreground-muted">
+          <p className="measure text-small text-foreground-muted">
             {t("rag.sourceNote")}
           </p>
         </AnimatedSection>

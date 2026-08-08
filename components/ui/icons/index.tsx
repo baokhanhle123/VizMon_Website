@@ -132,3 +132,12 @@ export function ArrowRightIcon(props: IconProps) {
     </Svg>
   );
 }
+
+/** Disclosure marker for `<Detail>`. Points right when closed, down when open. */
+export function ChevronRightIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="m9 6 6 6-6 6" />
+    </Svg>
+  );
+}

@@ -1,8 +1,10 @@
 import {
   AnimatedSection,
   Card,
+  Claim,
+  Detail,
   FigureCard,
-  SectionTitle,
+  SectionHeader,
   StageList,
 } from "@/components/ui";
 import { ShieldCheckIcon } from "@/components/ui/icons";
@@ -12,6 +14,7 @@ import {
   HISTORICAL_STAGES,
   REALTIME_STAGES,
   SHARED_HEAD_STAGES,
+  sectionOrdinal,
 } from "@/constants";
 import { translate } from "@/utils";
 import type { Language } from "@/types/i18n";
@@ -25,12 +28,38 @@ export default function AgentSection({ language }: { language: Language }) {
     <section id="agent" className="section-padding border-b border-border">
       <div className="section-container">
         <AnimatedSection>
-          <SectionTitle title={t("agent.title")} subtitle={t("agent.subtitle")} />
+          <SectionHeader
+            ordinal={sectionOrdinal("agent")}
+            label={t("rail.agent")}
+            title={t("agent.title")}
+            deck={t("agent.deck")}
+          />
         </AnimatedSection>
 
-        <AnimatedSection delay={100}>
+        <AnimatedSection delay={100} className="mb-12">
+          <Claim
+            claim={t("agent.claim")}
+            evidence={[
+              {
+                label: t("agent.evidence.pastLabel"),
+                text: t("agent.evidence.past"),
+                accent: "primary",
+              },
+              {
+                label: t("agent.evidence.presentLabel"),
+                text: t("agent.evidence.present"),
+                accent: "secondary",
+              },
+            ]}
+          />
+        </AnimatedSection>
+
+        <AnimatedSection delay={150}>
           <Card className="md:p-8">
             <h3 className="text-h4 text-foreground">{t("agent.sharedHeadTitle")}</h3>
+            <p className="measure mt-2 text-small text-foreground-muted">
+              {t("agent.sharedHeadNote")}
+            </p>
             <div className="mt-6">
               <StageList
                 stages={SHARED_HEAD_STAGES}
@@ -38,6 +67,16 @@ export default function AgentSection({ language }: { language: Language }) {
                 descriptionFor={stageDescription}
               />
             </div>
+            <Detail summary={t("agent.sharedHeadDetailLabel")} className="mt-6">
+              {SHARED_HEAD_STAGES.map((stage) => (
+                <p key={stage.id}>
+                  <span className="font-mono text-mono-sm text-primary">
+                    {stage.id}
+                  </span>{" "}
+                  {t(`agent.stages.${stage.key}.detail`)}
+                </p>
+              ))}
+            </Detail>
           </Card>
         </AnimatedSection>
 
@@ -47,7 +86,7 @@ export default function AgentSection({ language }: { language: Language }) {
         <AnimatedSection delay={200} className="mt-6">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <Card className="md:p-8">
-              <p className="font-mono text-mono-sm text-primary">
+              <p className="font-mono text-mono-sm tracking-widest text-primary uppercase">
                 {t("agent.historicalSubtitle")}
               </p>
               <h3 className="mt-2 text-h4 text-foreground">
@@ -61,10 +100,13 @@ export default function AgentSection({ language }: { language: Language }) {
                   tone="primary"
                 />
               </div>
+              <Detail summary={t("agent.historicalDetailLabel")} className="mt-6">
+                <p>{t("agent.stages.profile.detail")}</p>
+              </Detail>
             </Card>
 
             <Card className="md:p-8">
-              <p className="font-mono text-mono-sm text-secondary">
+              <p className="font-mono text-mono-sm tracking-widest text-secondary uppercase">
                 {t("agent.realtimeSubtitle")}
               </p>
               <h3 className="mt-2 text-h4 text-foreground">
@@ -78,6 +120,9 @@ export default function AgentSection({ language }: { language: Language }) {
                   tone="secondary"
                 />
               </div>
+              <Detail summary={t("agent.realtimeDetailLabel")} className="mt-6">
+                <p>{t("agent.stages.panelConfig.detail")}</p>
+              </Detail>
             </Card>
           </div>
         </AnimatedSection>
@@ -85,7 +130,7 @@ export default function AgentSection({ language }: { language: Language }) {
         <AnimatedSection delay={250} className="mt-6">
           <Card className="md:p-8">
             <h3 className="text-h4 text-foreground">{t("agent.responseTitle")}</h3>
-            <p className="mt-3 text-foreground-secondary">
+            <p className="measure mt-3 text-foreground-secondary">
               {t("agent.responseDescription")}
             </p>
           </Card>
@@ -116,7 +161,7 @@ export default function AgentSection({ language }: { language: Language }) {
               roughly the same scale they get and scrolls instead. */}
           <FigureCard
             src={AGENT_DIAGRAM.src}
-            alt={t("agent.diagramCaption")}
+            alt={t("agent.diagramAlt")}
             width={AGENT_DIAGRAM.width}
             height={AGENT_DIAGRAM.height}
             caption={t("agent.diagramCaption")}

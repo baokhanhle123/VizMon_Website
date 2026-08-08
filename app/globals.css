@@ -76,44 +76,72 @@
   --color-gray-800: #343a40;
   --color-gray-900: #212529;
 
-  /* Typography. `--font-be-vietnam-pro` and `--font-jetbrains-mono` are
-     injected by next/font on the <html> element in layout.tsx — they must be
-     declared on the same element as these variables, or the substitutions
+  /* Typography — three faces, three jobs, and the mapping is the design:
+
+       serif  DISPLAY   hero headline, section titles, claim lines
+       sans   TEXT      body copy, cards, navigation, buttons
+       mono   DATA      measurements, stage ids, verdicts, eyebrows, the rail
+
+     The serif is the one that carries an argument: this site documents
+     published research, and nothing else on the page said so typographically.
+     The mono is not decoration either — it appears only where the content is
+     genuinely a label, an identifier or a measured figure.
+
+     `--font-be-vietnam-pro`, `--font-newsreader` and `--font-jetbrains-mono`
+     are injected by next/font on the <html> element in layout.tsx — they must
+     be declared on the same element as these variables, or the substitutions
      below resolve to nothing. next/font already supplies each family plus a
      metric-matched fallback, so only the generic stack is repeated here. */
   --font-sans: var(--font-be-vietnam-pro), system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular",
     monospace;
 
-  --text-display-lg: 4rem;
-  --text-display-lg--line-height: 1.1;
-  --text-display-lg--font-weight: 700;
-  --text-display-md: 3rem;
-  --text-display-md--line-height: 1.2;
-  --text-display-md--font-weight: 700;
-  --text-display-sm: 2.5rem;
-  --text-display-sm--line-height: 1.2;
-  --text-display-sm--font-weight: 700;
-  --text-h1: 2.25rem;
-  --text-h1--line-height: 1.3;
-  --text-h1--font-weight: 700;
-  --text-h2: 1.875rem;
-  --text-h2--line-height: 1.3;
-  --text-h2--font-weight: 600;
+  /* Display sizes are set in the serif. Two adjustments come with that face:
+     weights run one step heavier than a light theme would use, because light
+     strokes bloom and then read as *thinner* against a near-black ground; and
+     line-heights are tighter, because Newsreader's x-height is smaller than Be
+     Vietnam Pro's so the same leading looks looser. */
+  --text-display-lg: 4.25rem;
+  --text-display-lg--line-height: 1.04;
+  --text-display-lg--font-weight: 400;
+  --text-display-md: 3.25rem;
+  --text-display-md--line-height: 1.08;
+  --text-display-md--font-weight: 400;
+  --text-display-sm: 2.625rem;
+  --text-display-sm--line-height: 1.12;
+  --text-display-sm--font-weight: 400;
+  --text-h1: 2.75rem;
+  --text-h1--line-height: 1.14;
+  --text-h1--font-weight: 400;
+  --text-h2: 2rem;
+  --text-h2--line-height: 1.2;
+  --text-h2--font-weight: 400;
   --text-h3: 1.5rem;
-  --text-h3--line-height: 1.4;
-  --text-h3--font-weight: 600;
-  --text-h4: 1.25rem;
+  --text-h3--line-height: 1.3;
+  --text-h3--font-weight: 500;
+
+  /* The claim line: the skim layer. Reading only these down the page gives the
+     whole argument, so it sits deliberately between h2 and h3 — large enough
+     to stop the eye, small enough not to compete with the section title. */
+  --text-claim: 1.75rem;
+  --text-claim--line-height: 1.32;
+  --text-claim--font-weight: 400;
+
+  /* h4 and below are set in the sans: they are labels on cards, not display. */
+  --text-h4: 1.1875rem;
   --text-h4--line-height: 1.4;
   --text-h4--font-weight: 600;
-  --text-body: 1rem;
-  --text-body--line-height: 1.6;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.7;
   --text-body--font-weight: 400;
-  --text-small: 0.875rem;
-  --text-small--line-height: 1.5;
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.6;
   --text-small--font-weight: 400;
   --text-mono-sm: 0.8125rem;
   --text-mono-sm--line-height: 1.5;
+  --text-mono-xs: 0.6875rem;
+  --text-mono-xs--line-height: 1.4;
 
   /* Section spacing */
   --spacing-section: 5rem;
@@ -239,9 +267,10 @@
 @layer base {
   body {
     font-family: var(--font-sans);
+    font-size: var(--text-body);
     color: var(--color-foreground);
     background: var(--color-background);
-    line-height: 1.6;
+    line-height: 1.7;
   }
 
   /* The browser paints the area outside the page (overscroll, and the bar
@@ -324,6 +353,38 @@
 .section-container {
   max-width: 1200px;
   margin: 0 auto;
+}
+
+/* Reading measure.
+
+   This is the fix for the defect that made the site read as a wall of text.
+   `.section-container` is 1200px, so a paragraph filling a full-width card ran
+   to about 171 characters — roughly two and a half times the comfortable
+   maximum, with twenty-five such blocks on the page.
+
+   **`ch` is not a character.** It is the advance of the `0` glyph, and in Be
+   Vietnam Pro that is 1.44× the average advance of real lowercase prose. The
+   obvious `max-width: 68ch` therefore sets 98 characters per line, which is
+   still too wide to fix anything — measured, not assumed. The values below are
+   derived from that ratio and land actual prose at 65–69 characters in all
+   three faces:
+
+     48ch  →  69 characters  sans 17px       (body copy)
+     48ch  →  67 characters  sans 15px       (small copy)
+     48ch  →  65 characters  serif 17px      (claims, decks)
+
+   Applied to prose, not to layout: cards, grids, tables and figures still use
+   the full 1200px. `e2e/measure.spec.ts` asserts the rendered result in real
+   characters, the same way the contrast ratios above are asserted rather than
+   trusted. */
+.measure {
+  max-width: 48ch;
+}
+
+/* Tighter, for a deck or a caption that should stay subordinate to the body
+   copy it introduces. Roughly 57 characters. */
+.measure-tight {
+  max-width: 40ch;
 }
 
 /* Host for the paper figures. They are black-on-white scientific diagrams

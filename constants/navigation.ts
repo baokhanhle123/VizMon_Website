@@ -2,7 +2,44 @@
  * Navigation-related constants for the VizMon site.
  */
 
-import type { NavLink } from "@/types";
+import type { NavLink, PageSection } from "@/types";
+
+/**
+ * Every section of the page, in reading order — the single source of truth for
+ * the section rail and for the numbered eyebrow each section renders.
+ *
+ * The number a reader sees ("04 / AGENT") is this array's index, not a stored
+ * field, so the rail and the eyebrows cannot drift apart. `#hero` and
+ * `#contact` are listed but excluded from the rail: they bracket the argument
+ * rather than being steps in it.
+ */
+export const PAGE_SECTIONS: readonly PageSection[] = [
+  { key: "hero", href: "#hero", labelKey: "hero" },
+  { key: "problem", href: "#problem", labelKey: "problem", inRail: true },
+  { key: "architecture", href: "#architecture", labelKey: "architecture", inRail: true },
+  { key: "agent", href: "#agent", labelKey: "agent", inRail: true },
+  { key: "support", href: "#support", labelKey: "support", inRail: true },
+  { key: "demo", href: "#demo", labelKey: "demo", inRail: true },
+  { key: "product", href: "#product", labelKey: "product", inRail: true },
+  { key: "results", href: "#results", labelKey: "results", inRail: true },
+  { key: "research", href: "#research", labelKey: "research", inRail: true },
+  { key: "publications", href: "#publications", labelKey: "publications", inRail: true },
+  { key: "team", href: "#team", labelKey: "team", inRail: true },
+  { key: "contact", href: "#contact", labelKey: "contact" },
+] as const;
+
+/** Sections the rail marks, with the ordinal a reader sees alongside each. */
+export const RAIL_SECTIONS = PAGE_SECTIONS.filter((section) => section.inRail);
+
+/**
+ * The ordinal shown in a section's eyebrow, e.g. `"04"` for `#agent`.
+ * Counted over the rail sections so the numbering a reader sees in the eyebrow
+ * is the same numbering the rail shows.
+ */
+export function sectionOrdinal(key: string): string {
+  const index = RAIL_SECTIONS.findIndex((section) => section.key === key);
+  return index < 0 ? "" : String(index + 1).padStart(2, "0");
+}
 
 /**
  * Main navigation links displayed in the navbar.

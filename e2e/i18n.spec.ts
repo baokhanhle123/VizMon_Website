@@ -29,7 +29,7 @@ function collectKeyPaths(value: unknown, prefix = ""): string[] {
 
 const EN = {
   heroTitle: "Ask your HPC cluster a question.",
-  heroSubtitle: "VizMon pairs a three-layer telemetry substrate",
+  heroSubtitle: "The wording decides the answer",
   footerLinks: "Sections",
 };
 

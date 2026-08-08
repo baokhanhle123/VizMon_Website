@@ -1,9 +1,17 @@
-import { AnimatedSection, Card, SectionTitle, StatCard } from "@/components/ui";
+import {
+  AnimatedSection,
+  Card,
+  Claim,
+  Detail,
+  SectionHeader,
+  StatCard,
+} from "@/components/ui";
 import {
   MLFA_LEVELS,
   MLFA_METRICS,
   TEMPOGUIDE_METRICS,
   TEMPOGUIDE_SLICES,
+  sectionOrdinal,
 } from "@/constants";
 import { cn, translate } from "@/utils";
 import type { Language } from "@/types/i18n";
@@ -18,24 +26,38 @@ export default function ResearchSection({ language }: { language: Language }) {
     >
       <div className="section-container">
         <AnimatedSection>
-          <SectionTitle
+          <SectionHeader
+            ordinal={sectionOrdinal("research")}
+            label={t("rail.research")}
             title={t("research.title")}
-            subtitle={t("research.subtitle")}
+            deck={t("research.deck")}
           />
         </AnimatedSection>
 
+        <AnimatedSection delay={100} className="mb-12">
+          <Claim claim={t("research.claim")} />
+          {/* Which of these two contributions is in the shipped product, and
+              which is not. A reader deciding what to cite needs it stated. */}
+          <p className="measure mt-6 text-small text-foreground-muted">
+            {t("research.positioning")}
+          </p>
+        </AnimatedSection>
+
         {/* Contribution 1 — the measuring instrument. */}
-        <AnimatedSection delay={100}>
+        <AnimatedSection delay={150}>
           <Card className="md:p-8">
-            <p className="font-mono text-mono-sm text-primary">
+            <p className="font-mono text-mono-sm tracking-widest text-primary uppercase">
               {t("research.mlfa.label")}
             </p>
-            <h3 className="mt-2 text-h3 text-foreground">
+            <h3 className="mt-2 font-serif text-h3 text-foreground">
               {t("research.mlfa.title")}
             </h3>
-            <p className="mt-4 max-w-4xl text-foreground-secondary">
+            <p className="measure mt-4 text-foreground-secondary">
               {t("research.mlfa.description")}
             </p>
+            <Detail summary={t("research.mlfa.detailLabel")} className="mt-6 max-w-2xl">
+              <p>{t("research.mlfa.detail")}</p>
+            </Detail>
 
             <ol className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
               {MLFA_LEVELS.map((level) => (
@@ -60,6 +82,7 @@ export default function ResearchSection({ language }: { language: Language }) {
                   <dd>
                     <StatCard
                       bare
+                      size="sm"
                       value={metric.value}
                       label={t(`research.mlfa.metrics.${metric.key}`)}
                     />
@@ -68,15 +91,19 @@ export default function ResearchSection({ language }: { language: Language }) {
               ))}
             </dl>
 
-            <p className="mt-8 border-l-2 border-primary pl-5 text-foreground-secondary">
-              {t("research.mlfa.finding")}
-            </p>
+            <div className="mt-8 border-l-2 border-primary pl-6">
+              <p className="measure text-foreground-secondary">
+                {t("research.mlfa.finding")}
+              </p>
+              <Detail summary={t("research.mlfa.findingDetailLabel")} className="mt-6 border-t-0 pt-0">
+                <p>{t("research.mlfa.findingDetail")}</p>
+              </Detail>
+            </div>
 
             {/* Provenance, not body copy: the two cards draw on different
                 documents, and a reader checking a number needs to know which
-                one to open. Rendered at the same weight as the slice-baseline
-                note below so it reads as a footnote either way. */}
-            <p className="mt-6 text-small text-foreground-muted">
+                one to open. */}
+            <p className="measure mt-8 text-small text-foreground-muted">
               {t("research.mlfa.source")}
             </p>
           </Card>
@@ -85,13 +112,13 @@ export default function ResearchSection({ language }: { language: Language }) {
         {/* Contribution 2 — the method that came out of it. */}
         <AnimatedSection delay={200} className="mt-6">
           <Card className="md:p-8">
-            <p className="font-mono text-mono-sm text-secondary">
+            <p className="font-mono text-mono-sm tracking-widest text-secondary uppercase">
               {t("research.tempoguide.label")}
             </p>
-            <h3 className="mt-2 text-h3 text-foreground">
+            <h3 className="mt-2 font-serif text-h3 text-foreground">
               {t("research.tempoguide.title")}
             </h3>
-            <p className="mt-4 max-w-4xl text-foreground-secondary">
+            <p className="measure mt-4 text-foreground-secondary">
               {t("research.tempoguide.description")}
             </p>
 
@@ -104,6 +131,7 @@ export default function ResearchSection({ language }: { language: Language }) {
                   <dd>
                     <StatCard
                       bare
+                      size="sm"
                       value={metric.value}
                       tone={metric.tone}
                       label={t(`research.tempoguide.metrics.${metric.key}`)}
@@ -172,11 +200,16 @@ export default function ResearchSection({ language }: { language: Language }) {
               </p>
             </div>
 
-            <p className="mt-8 border-l-2 border-secondary pl-5 text-foreground-secondary">
-              {t("research.tempoguide.finding")}
-            </p>
+            <div className="mt-8 border-l-2 border-secondary pl-6">
+              <p className="measure text-foreground-secondary">
+                {t("research.tempoguide.finding")}
+              </p>
+              <Detail summary={t("research.tempoguide.findingDetailLabel")} className="mt-6 border-t-0 pt-0">
+                <p>{t("research.tempoguide.findingDetail")}</p>
+              </Detail>
+            </div>
 
-            <p className="mt-6 text-small text-foreground-muted">
+            <p className="measure mt-8 text-small text-foreground-muted">
               {t("research.tempoguide.source")}
             </p>
           </Card>

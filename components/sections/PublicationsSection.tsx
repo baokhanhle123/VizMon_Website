@@ -1,5 +1,5 @@
-import { AnimatedSection, PublicationCard, SectionTitle } from "@/components/ui";
-import { PUBLICATIONS } from "@/constants";
+import { AnimatedSection, PublicationCard, SectionHeader } from "@/components/ui";
+import { PUBLICATIONS, sectionOrdinal } from "@/constants";
 import { translate } from "@/utils";
 import type { Language } from "@/types/i18n";
 
@@ -10,9 +10,11 @@ export default function PublicationsSection({ language }: { language: Language }
     <section id="publications" className="section-padding border-b border-border">
       <div className="section-container">
         <AnimatedSection>
-          <SectionTitle
+          <SectionHeader
+            ordinal={sectionOrdinal("publications")}
+            label={t("rail.publications")}
             title={t("publications.title")}
-            subtitle={t("publications.subtitle")}
+            deck={t("publications.deck")}
           />
         </AnimatedSection>
 
@@ -31,7 +33,7 @@ export default function PublicationsSection({ language }: { language: Language }
         </AnimatedSection>
 
         <AnimatedSection delay={200}>
-          <p className="mt-6 text-small text-foreground-muted">
+          <p className="measure mt-6 text-small text-foreground-muted">
             {t("publications.pendingNote")}
           </p>
         </AnimatedSection>

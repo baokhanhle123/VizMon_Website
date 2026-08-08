@@ -2,9 +2,9 @@
 
 import { useCallback, useRef, useState } from "react";
 import Image from "next/image";
-import { AnimatedSection, BrowserFrame, SectionTitle } from "@/components/ui";
+import { AnimatedSection, BrowserFrame, SectionHeader } from "@/components/ui";
 import { ArrowLeftIcon, ArrowRightIcon } from "@/components/ui/icons";
-import { APP_SCREENS } from "@/constants";
+import { APP_SCREENS, sectionOrdinal } from "@/constants";
 import { useLanguage } from "@/context/LanguageContext";
 import styles from "@/styles/Showcase.module.css";
 
@@ -50,7 +50,12 @@ export default function ShowcaseSection() {
     >
       <div className="section-container">
         <AnimatedSection>
-          <SectionTitle title={t("product.title")} subtitle={t("product.subtitle")} />
+          <SectionHeader
+            ordinal={sectionOrdinal("product")}
+            label={t("rail.product")}
+            title={t("product.title")}
+            deck={t("product.deck")}
+          />
         </AnimatedSection>
 
         <AnimatedSection delay={100}>
@@ -124,7 +129,7 @@ export default function ShowcaseSection() {
 
                   <div className="mt-5">
                     <h3 className="text-h4 text-foreground">{title}</h3>
-                    <p className="mt-2 text-small text-foreground-secondary">
+                    <p className="measure mt-2 text-small text-foreground-secondary">
                       {description}
                     </p>
                   </div>

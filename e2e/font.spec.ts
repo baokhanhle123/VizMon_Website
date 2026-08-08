@@ -55,12 +55,49 @@ test.describe("next/font wiring", () => {
   test("the font is inherited by page content", async ({ page }) => {
     await page.goto("/");
 
-    const headingFont = await page.evaluate(
-      () => getComputedStyle(document.querySelector("#hero h1")!).fontFamily
+    // The hero deck specifically — `h1 + p`. Not `#hero p`, which matches the
+    // eyebrow above the headline, and that is deliberately set in the mono
+    // face. Not the h1 either: display type is the serif now, and this
+    // assertion is about body copy inheriting the sans.
+    const bodyCopyFont = await page.evaluate(
+      () => getComputedStyle(document.querySelector("#hero h1 + p")!).fontFamily
     );
 
-    expect(headingFont).toContain("Be Vietnam Pro");
-    expect(headingFont).not.toMatch(UA_FALLBACK);
+    expect(bodyCopyFont).toContain("Be Vietnam Pro");
+    expect(bodyCopyFont).not.toMatch(UA_FALLBACK);
+  });
+
+  test("the serif variable chain resolves end to end", async ({ page }) => {
+    await page.goto("/");
+
+    const vars = await page.evaluate(() => {
+      const root = getComputedStyle(document.documentElement);
+      return {
+        fontVariable: root.getPropertyValue("--font-newsreader").trim(),
+        fontSerif: root.getPropertyValue("--font-serif").trim(),
+      };
+    });
+
+    // Same failure mode as --font-sans: next/font must declare its variable on
+    // :root, or --font-serif resolves against nothing and every display
+    // heading silently falls back to Georgia.
+    expect(vars.fontVariable).toContain("Newsreader");
+    expect(vars.fontSerif).toContain("Newsreader");
+  });
+
+  test("display headings render in the serif", async ({ page }) => {
+    await page.goto("/");
+
+    // The hero headline and the section titles are the display face. This is
+    // the assertion that catches `font-serif` being dropped from a heading in
+    // a refactor — the page still looks deliberate in the sans, just wrong.
+    const fonts = await page.evaluate(() => ({
+      heroHeadline: getComputedStyle(document.querySelector("#hero h1")!).fontFamily,
+      sectionTitle: getComputedStyle(document.querySelector("#agent h2")!).fontFamily,
+    }));
+
+    expect(fonts.heroHeadline).toContain("Newsreader");
+    expect(fonts.sectionTitle).toContain("Newsreader");
   });
 
   test("the mono variable chain resolves end to end", async ({ page }) => {
@@ -86,7 +123,7 @@ test.describe("next/font wiring", () => {
     // digits are the reason the face is loaded at all.
     const metricFont = await page.evaluate(
       () =>
-        getComputedStyle(document.querySelector("#hero dd p")!).fontFamily
+        getComputedStyle(document.querySelector("#hero dl dd p")!).fontFamily
     );
 
     expect(metricFont).toContain("JetBrains Mono");

@@ -1,5 +1,11 @@
-import { AnimatedSection, Card, PersonCard, SectionTitle } from "@/components/ui";
-import { AFFILIATIONS, GRANT, RESEARCH_TEAM, SUPERVISORS } from "@/constants";
+import { AnimatedSection, Card, PersonCard, SectionHeader } from "@/components/ui";
+import {
+  AFFILIATIONS,
+  GRANT,
+  RESEARCH_TEAM,
+  SUPERVISORS,
+  sectionOrdinal,
+} from "@/constants";
 import { translate } from "@/utils";
 import type { Language } from "@/types/i18n";
 
@@ -13,7 +19,12 @@ export default function TeamSection({ language }: { language: Language }) {
     >
       <div className="section-container">
         <AnimatedSection>
-          <SectionTitle title={t("team.title")} subtitle={t("team.subtitle")} />
+          <SectionHeader
+            ordinal={sectionOrdinal("team")}
+            label={t("rail.team")}
+            title={t("team.title")}
+            deck={t("team.deck")}
+          />
         </AnimatedSection>
 
         <AnimatedSection delay={100}>
@@ -59,7 +70,7 @@ export default function TeamSection({ language }: { language: Language }) {
               <p className="font-mono text-mono-sm text-foreground-muted">
                 {t("team.grantLabel")}
               </p>
-              <p className="mt-2 text-small text-foreground-secondary">
+              <p className="measure mt-2 text-small text-foreground-secondary">
                 {t("team.grantPrefix")} {GRANT}.
               </p>
             </div>

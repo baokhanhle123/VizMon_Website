@@ -1,4 +1,4 @@
-import { AnimatedSection, Card, SectionTitle } from "@/components/ui";
+import { AnimatedSection, Card, Claim, SectionHeader } from "@/components/ui";
 import {
   AttributionIcon,
   LockIcon,
@@ -6,6 +6,7 @@ import {
   VolumeIcon,
   type IconProps,
 } from "@/components/ui/icons";
+import { sectionOrdinal } from "@/constants";
 import { translate, translateList } from "@/utils";
 import type { Language } from "@/types/i18n";
 
@@ -27,10 +28,33 @@ export default function ProblemSection({ language }: { language: Language }) {
     <section id="problem" className="section-padding border-b border-border">
       <div className="section-container">
         <AnimatedSection>
-          <SectionTitle title={t("problem.title")} subtitle={t("problem.subtitle")} />
+          <SectionHeader
+            ordinal={sectionOrdinal("problem")}
+            label={t("rail.problem")}
+            title={t("problem.title")}
+            deck={t("problem.deck")}
+          />
         </AnimatedSection>
 
-        <AnimatedSection delay={100}>
+        {/* The semantic-distance framing used to sit in a card three blocks
+            down. It is the section's claim, so it leads. */}
+        <AnimatedSection delay={100} className="mb-12">
+          <Claim
+            claim={t("problem.claim")}
+            evidence={[
+              {
+                label: t("problem.evidence.askedLabel"),
+                text: t("problem.evidence.asked"),
+              },
+              {
+                label: t("problem.evidence.requiredLabel"),
+                text: t("problem.evidence.required"),
+              },
+            ]}
+          />
+        </AnimatedSection>
+
+        <AnimatedSection delay={150}>
           <ul className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {PROBLEMS.map(({ key, Icon }) => (
               <Card as="li" key={key} interactive>
@@ -38,7 +62,7 @@ export default function ProblemSection({ language }: { language: Language }) {
                 <h3 className="mt-4 text-h4 text-foreground">
                   {t(`problem.items.${key}.title`)}
                 </h3>
-                <p className="mt-2 text-foreground-secondary">
+                <p className="measure mt-2 text-small text-foreground-secondary">
                   {t(`problem.items.${key}.description`)}
                 </p>
               </Card>
@@ -46,40 +70,10 @@ export default function ProblemSection({ language }: { language: Language }) {
           </ul>
         </AnimatedSection>
 
-        {/* The framing that motivates everything downstream: the gap between
-            the question a person has and the work currently required to
-            answer it. */}
         <AnimatedSection delay={200} className="mt-6">
-          <Card className="md:p-8">
-            <h3 className="text-h4 text-foreground">{t("problem.distance.title")}</h3>
-            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-              <div className="border-l-2 border-primary pl-5">
-                <p className="font-mono text-mono-sm text-primary">
-                  {t("problem.distance.askLabel")}
-                </p>
-                <p className="mt-2 text-lg text-foreground">
-                  {t("problem.distance.ask")}
-                </p>
-              </div>
-              <div className="border-l-2 border-border-strong pl-5">
-                <p className="font-mono text-mono-sm text-foreground-muted">
-                  {t("problem.distance.needLabel")}
-                </p>
-                <p className="mt-2 text-foreground-secondary">
-                  {t("problem.distance.need")}
-                </p>
-              </div>
-            </div>
-            <p className="mt-6 border-t border-border pt-6 text-foreground-secondary">
-              {t("problem.distance.conclusion")}
-            </p>
-          </Card>
-        </AnimatedSection>
-
-        <AnimatedSection delay={300} className="mt-6">
           <Card>
             <h3 className="text-h4 text-foreground">{t("problem.questionsTitle")}</h3>
-            <ul className="mt-4 space-y-3">
+            <ul className="mt-4 grid gap-3 md:grid-cols-3">
               {translateList(language, "problem.questions").map((question) => (
                 <li
                   key={question}

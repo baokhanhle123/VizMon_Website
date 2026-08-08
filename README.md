@@ -66,12 +66,32 @@ public/
 
 ### Adding a section
 
-1. Add the copy to `locales/en.json` under a new namespace.
-2. Add any structure/ordering to a file in `constants/`.
-3. Create `components/sections/YourSection.tsx`, wrap blocks in
-   `<AnimatedSection delay={n}>`, and give the `<section>` an `id`.
-4. Render it in `app/page.tsx` and add it to `NAV_LINKS` if it should appear
-   in the navbar.
+1. Add the copy to `locales/en.json` under a new namespace, following the three
+   altitudes below: a `title`, a `deck` of at most ~30 words, a one-sentence
+   `claim`, and any longer reasoning under a `detail` key.
+2. Add any structure/ordering to a file in `constants/`, and add the section to
+   `PAGE_SECTIONS` in `constants/navigation.ts` so it is numbered.
+3. Create `components/sections/YourSection.tsx`: open with `<SectionHeader>`,
+   follow with `<Claim>`, wrap blocks in `<AnimatedSection delay={n}>`, and give
+   the `<section>` an `id` matching its `PAGE_SECTIONS` entry.
+4. Render it in `app/page.tsx`, and add it to `NAV_LINKS` if it should appear in
+   the navbar (which is deliberately shorter than the full section list).
+5. Put `.measure` on every prose element. See "Reading measure" below.
+
+### The three altitudes
+
+Every section is written to be readable at three depths, and the page depends on
+this to stay skimmable at ~2,500 words:
+
+| Altitude | Component | Budget |
+|---|---|---|
+| The argument | `<Claim>` — one sentence, plus optional one-line evidence | 1 per section |
+| The substance | `<SectionHeader deck>`, card copy, stage descriptions | ≤30 words a deck, ≤35 a card |
+| The reasoning | `<Detail>` — a native `<details>` disclosure | unbounded |
+
+Reading only the `<Claim>` blocks from top to bottom gives the whole argument in
+about ninety seconds. If a section stops making sense with every `<Detail>`
+closed, the wrong text is inside one.
 
 ## Design
 
@@ -83,6 +103,37 @@ All tokens live in the `@theme` block in `app/globals.css`. Each entry emits
 both a Tailwind utility and a real custom property, so a colour is defined once
 and CSS Modules read it via `var(--color-…)`. **Change colours there and
 nowhere else.**
+
+### Three faces, three jobs
+
+```
+serif   Newsreader       display  hero headline, section titles, claim lines
+sans    Be Vietnam Pro   text     body copy, cards, navigation, buttons
+mono    JetBrains Mono   data     measurements, stage ids, verdicts, eyebrows
+```
+
+The mapping is the design, not decoration. The serif carries the claim that this
+documents published research; the mono appears only where content is genuinely a
+label, an identifier or a measured figure. Display sizes run one weight step
+heavier and one leading step tighter than a light theme would use — light
+strokes bloom against a near-black ground and then read as thinner.
+
+`font.spec.ts` asserts all three variable chains resolve, because a broken
+next/font chain fails silently: the page just renders in the browser default.
+
+### Reading measure
+
+`.measure` caps prose at 48ch. **`ch` is not a character** — it is the advance of
+the `0` glyph, which in Be Vietnam Pro is 1.44× the average advance of lowercase
+prose, so the obvious `68ch` sets 98 characters per line and fixes nothing. The
+value is derived from that measured ratio and lands real prose at 65–71
+characters in all three faces.
+
+This matters because it is the defect the site shipped with: a paragraph filling
+a full-width card ran to 171 characters, with 25 such blocks on the page.
+`measure.spec.ts` asserts the result on the rendered page in real characters,
+with every `<details>` forced open — the same argument the contrast ratios make
+for being tested rather than trusted.
 
 Contrast ratios are documented in that file and measured against
 `--color-surface-alt`, the lightest surface any text sits on — measuring
@@ -123,8 +174,9 @@ PORT=3177 npx playwright test --project=chromium  # one browser
 |---|---|
 | `accessibility.spec.ts` | axe WCAG 2.1 AA scan, keyboard focus indicators, mobile menu dismissal, scrollable-region reachability |
 | `template.spec.ts` | Smoke, nav anchors resolve, no horizontal page scroll, **renders without JavaScript** |
-| `font.spec.ts` | The next/font variable chains for both faces resolve end to end |
+| `font.spec.ts` | The next/font variable chains for all three faces resolve end to end, and display headings actually use the serif |
 | `i18n.spec.ts` | Copy is server-rendered, `resolveLanguage` hardening, no unresolved translation keys leak into the page |
+| `measure.spec.ts` | No prose block exceeds 80 real characters per line, disclosures included |
 
 Two of these guard failures that are invisible to the build, the typecheck and
 the linter:
@@ -136,6 +188,11 @@ the linter:
 - **The missing-key test.** `translate()` falls back to the key itself, so a
   typo renders as a literal `problem.items.foo.title` — which builds, types and
   renders perfectly happily.
+- **The no-JS test, again, for the hero.** `<HeroTerminal>` cycles through the
+  captured agent runs, but server-renders the first case *fully resolved* —
+  question, verdict, route and screenshot. Nothing starts the cycle except a
+  timer that never runs under `prefers-reduced-motion`. If that initial state
+  ever regresses to a half-typed question, this test is what catches it.
 
 Firefox and WebKit cannot launch in some Linux environments (missing
 `GLIBCXX_3.4.26`); chromium and Mobile Chrome cover CI.

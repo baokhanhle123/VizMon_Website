@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Be_Vietnam_Pro, JetBrains_Mono } from "next/font/google";
+import { Be_Vietnam_Pro, JetBrains_Mono, Newsreader } from "next/font/google";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { DEFAULT_LANGUAGE } from "@/constants";
 import { SITE } from "@/constants/site";
@@ -14,6 +14,22 @@ const beVietnamPro = Be_Vietnam_Pro({
   variable: "--font-be-vietnam-pro",
   subsets: ["latin", "vietnamese"],
   weight: ["300", "400", "500", "600", "700"],
+  display: "swap",
+});
+
+const newsreader = Newsreader({
+  // Consumed by `--font-serif`. The display face: hero headline, section titles
+  // and the claim lines that carry the page's argument. A serif is doing real
+  // work here rather than decoration — this site documents published research,
+  // and nothing else on the page says so typographically.
+  //
+  // Variable, so no `weight` list: the whole 200–800 axis arrives in one file
+  // and the display sizes can be tuned without another network request. The
+  // `vietnamese` subset costs nothing unless a Vietnamese glyph is actually
+  // set in this face (unicode-range gates the download), and having it means a
+  // title or pull quote containing one cannot fall back mid-word.
+  variable: "--font-newsreader",
+  subsets: ["latin", "vietnamese"],
   display: "swap",
 });
 
@@ -79,15 +95,16 @@ export default function RootLayout({
     // `data-scroll-behavior="smooth"` asks Next.js to suppress smooth scrolling
     // during route transitions; without it, Next 16 leaves `scroll-smooth`
     // applied and navigations animate instead of jumping.
-    // The next/font variable classes MUST be on <html>, not <body>.
-    // `--font-sans` and `--font-mono` are declared at `:root` (by @theme) and
-    // reference these variables; custom properties are substituted where they
-    // are *declared*, so if the font variables only existed on <body>, both
-    // would resolve against an undefined variable at :root, become
-    // guaranteed-invalid, and <body> would inherit that instead of the font.
+    // All three next/font variable classes MUST be on <html>, not <body>.
+    // `--font-sans`, `--font-serif` and `--font-mono` are declared at `:root`
+    // (by @theme) and reference these variables; custom properties are
+    // substituted where they are *declared*, so if the font variables only
+    // existed on <body>, all three would resolve against an undefined variable
+    // at :root, become guaranteed-invalid, and <body> would inherit that
+    // instead of the font.
     <html
       lang={language}
-      className={`${beVietnamPro.variable} ${jetBrainsMono.variable} scroll-smooth`}
+      className={`${beVietnamPro.variable} ${newsreader.variable} ${jetBrainsMono.variable} scroll-smooth`}
       data-scroll-behavior="smooth"
     >
       <body className="antialiased">

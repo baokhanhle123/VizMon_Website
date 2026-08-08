@@ -28,6 +28,23 @@ export interface NavLink {
   href: string;
 }
 
+/**
+ * One section of the page, in reading order.
+ *
+ * The ordinal is not stored: it is the array index, so inserting a section
+ * cannot leave the eyebrows and the rail disagreeing about what "04" means.
+ * `label` is the short form used by the rail and the eyebrow — deliberately
+ * separate from the section's own title, which is a full sentence fragment.
+ */
+export interface PageSection {
+  key: string;
+  href: string;
+  /** Short display name, e.g. "Agent". Resolved from `rail.<key>` in the dictionary. */
+  labelKey: string;
+  /** Omitted from the rail: the hero and the closing call to action are not argument steps. */
+  inRail?: boolean;
+}
+
 // ============================================
 // Content Model Types
 // ============================================

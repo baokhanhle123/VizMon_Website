@@ -71,6 +71,3 @@ export const APP_SCREENS: readonly Screen[] = [
     kind: "modal",
   },
 ] as const;
-
-/** Shown large at the top of the page. */
-export const HERO_SCREEN = APP_SCREENS[0];
