@@ -121,6 +121,16 @@ strokes bloom against a near-black ground and then read as thinner.
 `font.spec.ts` asserts all three variable chains resolve, because a broken
 next/font chain fails silently: the page just renders in the browser default.
 
+**Adding a size to `@theme` means adding it to `utils/cn.ts` as well.**
+tailwind-merge works out what a `text-*` class means from its shape: it knows
+the stock t-shirt sizes (`text-xs`, `text-lg`) are font sizes and assumes
+everything else is a colour. Every size on this site is a custom token, so
+`text-mono-xs` looked like a colour, and `cn("text-mono-xs", "text-primary")`
+returned just `text-primary` — the size silently deleted and the text rendering
+at whatever it inherited. `cn.ts` now declares the scale so the two resolve
+independently. The failure mode is quiet: the fallback size is close enough
+that it reads as a slightly-off design decision rather than as a bug.
+
 ### Reading measure
 
 `.measure` caps prose at 48ch. **`ch` is not a character** — it is the advance of
