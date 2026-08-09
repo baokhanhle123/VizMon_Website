@@ -5,6 +5,7 @@ export { default as Card } from "./Card";
 export { default as Claim } from "./Claim";
 export { default as Detail } from "./Detail";
 export { default as FigureCard } from "./FigureCard";
+export { default as FocalImage } from "./FocalImage";
 export { default as HeroTerminal } from "./HeroTerminal";
 export { default as LanguageToggle } from "./LanguageToggle";
 export { default as MetricTable } from "./MetricTable";

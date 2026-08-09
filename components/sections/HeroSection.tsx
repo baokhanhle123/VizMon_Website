@@ -14,7 +14,7 @@ export default function HeroSection({ language }: { language: Language }) {
   return (
     <section
       id="hero"
-      className="relative overflow-hidden border-b border-border px-4 pt-32 pb-20 md:px-8 md:pt-40 md:pb-24"
+      className="relative overflow-hidden border-b border-border px-4 pt-28 pb-20 md:px-8 md:pt-32 md:pb-24"
     >
       {/* Decorative wash so the hero does not read as a flat slab. */}
       <div
@@ -36,11 +36,11 @@ export default function HeroSection({ language }: { language: Language }) {
           </p>
         </div>
 
-        <AnimatedSection delay={150} className="mt-14">
+        <AnimatedSection delay={150} className="mt-10">
           <HeroTerminal />
         </AnimatedSection>
 
-        <div className="mt-12 flex flex-wrap justify-center gap-4">
+        <div className="mt-10 flex flex-wrap justify-center gap-4">
           <Button href="#agent" size="lg">
             {t("hero.primaryCta")}
           </Button>

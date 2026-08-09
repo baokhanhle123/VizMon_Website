@@ -39,6 +39,7 @@ export {
   REALTIME_CASES,
   HERO_CASES,
 } from "./battery";
+export type { HeroCase } from "./battery";
 export { APP_SCREENS } from "./screens";
 export {
   OVERHEAD_DRIVERS,

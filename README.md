@@ -187,9 +187,10 @@ PORT=3177 npx playwright test --project=chromium  # one browser
 | `font.spec.ts` | The next/font variable chains for all three faces resolve end to end, and display headings actually use the serif |
 | `i18n.spec.ts` | Copy is server-rendered, `resolveLanguage` hardening, no unresolved translation keys leak into the page |
 | `measure.spec.ts` | No prose block exceeds 80 real characters per line, disclosures included |
+| `focal.spec.ts` | Each hero capture is framed inside a *single* surface — the crop must not straddle a boundary |
 
-Two of these guard failures that are invisible to the build, the typecheck and
-the linter:
+Several of these guard failures that are invisible to the build, the typecheck
+and the linter — the page renders, and renders *wrong*:
 
 - **The no-JS test.** `<AnimatedSection>` server-renders `opacity: 0` and only
   adds `.visible` from a client effect. Without the `prefers-reduced-motion`
@@ -198,11 +199,21 @@ the linter:
 - **The missing-key test.** `translate()` falls back to the key itself, so a
   typo renders as a literal `problem.items.foo.title` — which builds, types and
   renders perfectly happily.
-- **The no-JS test, again, for the hero.** `<HeroTerminal>` cycles through the
-  captured agent runs, but server-renders the first case *fully resolved* —
-  question, verdict, route and screenshot. Nothing starts the cycle except a
-  timer that never runs under `prefers-reduced-motion`. If that initial state
-  ever regresses to a half-typed question, this test is what catches it.
+- **The no-JS test, again, for the hero.** `<HeroTerminal>` plays two of the
+  captured agent runs and then hands over, but server-renders the first case
+  *fully resolved* — question, verdict, route, the classifier's reasoning and
+  the chart. Nothing starts the reel except a timer that never runs under
+  `prefers-reduced-motion`. If that initial state ever regresses to a half-typed
+  question or an empty verdict, this test is what catches it — it asserts on the
+  hero's actual contents, not just that the section exists.
+- **The focal-crop test.** The hero frames a hand-measured rectangle of each
+  ~3000px capture. Miss the edge of a dark Grafana panel by ten pixels and the
+  frame includes a sliver of the white card beneath it, drawing a white border
+  down the side of the chart — which is exactly what shipped once. It builds, it
+  types, it lints, axe is happy and the chart underneath is perfectly legible.
+  Only looking at pixels catches it, so this test looks at pixels: it reads the
+  rendered geometry, redraws the capture to a canvas, and fails if an edge of
+  the crop straddles two surfaces.
 
 Firefox and WebKit cannot launch in some Linux environments (missing
 `GLIBCXX_3.4.26`); chromium and Mobile Chrome cover CI.

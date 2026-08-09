@@ -83,6 +83,25 @@ export interface PipelineStage {
 }
 
 /**
+ * The chart's bounding box inside its capture, as fractions of the full image.
+ *
+ * Measured off the source file, not guessed: `<FocalImage>` maps this rectangle
+ * onto its box so the chart fills the frame instead of arriving as one quarter
+ * of a downscaled screenshot. Fractions rather than pixels because the captures
+ * are all slightly different sizes, and a fraction survives a re-export.
+ */
+export interface FocalRect {
+  /** Left edge, 0–1. */
+  x: number;
+  /** Top edge, 0–1. */
+  y: number;
+  /** Width, 0–1. */
+  w: number;
+  /** Height, 0–1. */
+  h: number;
+}
+
+/**
  * One case from the nine-question charting battery run against the deployed
  * agent. `verdict` is the classifier's own label, which is exactly what selects
  * the path — so it is data, not prose, and is rendered verbatim.
@@ -100,6 +119,12 @@ export interface BatteryCase {
   /** Intrinsic pixel dimensions — they differ per capture. */
   width: number;
   height: number;
+  /**
+   * Where the chart sits in this capture. Required for the cases the hero
+   * cycles and unused by `#demo`, which shows the whole application window —
+   * `constants/battery.ts` enforces that at module load.
+   */
+  focal?: FocalRect;
 }
 
 /** A row of the VisEval comparison table. */

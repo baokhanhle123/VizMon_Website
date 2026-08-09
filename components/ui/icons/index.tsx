@@ -19,18 +19,34 @@ function iconProps({ title }: IconProps) {
     : { "aria-hidden": true as const, focusable: "false" as const };
 }
 
-const BASE =
-  "h-6 w-6 shrink-0 stroke-current fill-none stroke-[1.5] [stroke-linecap:round] [stroke-linejoin:round]";
+const SIZE = "h-6 w-6 shrink-0";
+
+/**
+ * Most glyphs here are line art. A few are solid, and they have to say so
+ * through this switch rather than by passing `fill-current` in `className`:
+ * conflicting Tailwind utilities are resolved by their order in the generated
+ * stylesheet, not in the class attribute, so an override appended after `BASE`
+ * would win or lose by accident.
+ */
+const PAINT = {
+  stroke:
+    "stroke-current fill-none stroke-[1.5] [stroke-linecap:round] [stroke-linejoin:round]",
+  fill: "fill-current stroke-none",
+} as const;
 
 function Svg({
   className,
   title,
   children,
-}: IconProps & { children: React.ReactNode }) {
+  paint = "stroke",
+}: IconProps & {
+  children: React.ReactNode;
+  paint?: keyof typeof PAINT;
+}) {
   return (
     <svg
       viewBox="0 0 24 24"
-      className={`${BASE} ${className ?? ""}`}
+      className={`${SIZE} ${PAINT[paint]} ${className ?? ""}`}
       {...iconProps({ title })}
     >
       {title && <title>{title}</title>}
@@ -138,6 +154,34 @@ export function ChevronRightIcon(props: IconProps) {
   return (
     <Svg {...props}>
       <path d="m9 6 6 6-6 6" />
+    </Svg>
+  );
+}
+
+/* The three states of the hero's transport control. They are filled rather
+   than stroked — at 14px a stroked triangle reads as an outline of nothing. */
+
+export function PauseIcon(props: IconProps) {
+  return (
+    <Svg {...props} paint="fill">
+      <path d="M9 5h2.5v14H9zM14.5 5H17v14h-2.5z" />
+    </Svg>
+  );
+}
+
+export function PlayIcon(props: IconProps) {
+  return (
+    <Svg {...props} paint="fill">
+      <path d="M8 5.5v13l11-6.5z" />
+    </Svg>
+  );
+}
+
+/** Play, with the arc that says "from the top" rather than "from here". */
+export function ReplayIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v4h-4" />
     </Svg>
   );
 }

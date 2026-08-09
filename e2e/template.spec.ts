@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { NAV_LINKS } from "../constants/navigation";
+import { HERO_CASES } from "../constants/battery";
+import dictionary from "../locales/en.json";
 
 test.describe("VizMon site", () => {
   test("loads the page and displays the navbar", async ({ page }) => {
@@ -63,5 +65,36 @@ test.describe("no-JavaScript rendering", () => {
     await expect(page.locator("#architecture")).toBeVisible();
     await expect(page.locator("#results")).toBeVisible();
     await expect(page.locator("footer")).toBeVisible();
+  });
+
+  // <HeroTerminal> cycles the captured agent runs, but server-renders the
+  // *first case fully resolved* — question, verdict, route, reasoning and
+  // chart. Nothing starts the cycle except a timer that never runs under
+  // prefers-reduced-motion. If that initial state regresses to a half-typed
+  // question or an empty verdict, this is what catches it: the README claims
+  // this test guards the hero, so it has to actually look at the hero.
+  test("the hero server-renders its first case fully resolved", async ({ page }) => {
+    await page.goto("/");
+
+    const hero = page.locator("#hero");
+    const first = HERO_CASES[0];
+    // The reel opens on TC2 by construction (see HERO_CASE_IDS). Stating that
+    // here is what lets the copy below be looked up statically.
+    expect(first.id).toBe("TC2");
+    const copy = dictionary.demo.cases.compareNodes;
+
+    // The whole question, not a prefix of it.
+    await expect(hero.getByText(copy.question, { exact: false })).toBeVisible();
+    // The verdict, and every hop of the route it selected.
+    await expect(hero.getByText(first.verdict, { exact: true }).first()).toBeVisible();
+    for (const step of first.route) {
+      await expect(hero.getByText(step, { exact: true }).first()).toBeVisible();
+    }
+    // The classifier's reasoning, lifted out of the screenshot into real type.
+    await expect(hero.getByText(copy.reasoning, { exact: false })).toBeVisible();
+    // And the capture itself, cropped to its chart.
+    await expect(
+      hero.locator(`img[src*="${first.id.toLowerCase()}"]`).first()
+    ).toBeVisible();
   });
 });

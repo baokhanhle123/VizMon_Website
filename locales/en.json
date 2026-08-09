@@ -42,7 +42,13 @@
     "screenAlt": "The agent's answer to “{question}”, rendered from the {verdict} pipeline.",
     "terminal": {
       "ask": "ask the cluster",
-      "classified": "classified"
+      "classified": "classified",
+      "reasoningLabel": "reasoning",
+      "pause": "Pause the demo",
+      "play": "Resume the demo",
+      "replay": "Replay the demo",
+      "announce": "Classified {verdict}. Routed to {route}.",
+      "casesLabel": "Pick a question"
     },
     "metrics": {
       "overhead": "host overhead",
@@ -322,10 +328,16 @@
         "question": "Show average CPU usage on node 2 over the last day"
       },
       "compareNodes": {
-        "question": "Compare average CPU usage across all nodes over the last day"
+        "question": "Compare average CPU usage across all nodes over the last day",
+        "trigger": "over the last day",
+        "tab": "CPU · last day",
+        "reasoning": "The question asks for a comparison of average CPU usage over the last day, which involves analyzing past performance and trends."
       },
       "topThree": {
-        "question": "Top 3 nodes by average GPU utilization over the last week"
+        "question": "Top 3 nodes by average GPU utilization over the last week",
+        "trigger": "over the last week",
+        "tab": "GPU · last week",
+        "reasoning": "The question asks for the average GPU utilization over the last week, which involves analyzing historical data and trends."
       },
       "nodeSeries": {
         "question": "Show CPU usage for node h6_19 over the last day"
@@ -340,10 +352,16 @@
         "question": "Show current GPU memory usage"
       },
       "liveCpu": {
-        "question": "Show live CPU utilization across nodes right now"
+        "question": "Show live CPU utilization across nodes right now",
+        "trigger": "right now",
+        "tab": "CPU · right now",
+        "reasoning": "The question specifically asks for live CPU utilization across nodes right now, indicating a focus on current status and real-time metrics."
       },
       "gpuTemperature": {
-        "question": "Monitor real-time GPU temperature"
+        "question": "Monitor real-time GPU temperature",
+        "trigger": "real-time",
+        "tab": "GPU · real-time",
+        "reasoning": "The question specifically asks to monitor real-time GPU temperature, which indicates a focus on current status and live metrics."
       }
     }
   },

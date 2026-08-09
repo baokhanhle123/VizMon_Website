@@ -19,6 +19,26 @@
  * Screenshots are the thesis's own `demo_tc*.png` files, which are progressive
  * JPEGs despite that extension; they are stored here as `.jpg`. Dimensions
  * differ per capture and are measured from the files.
+ *
+ * `focal` is likewise measured, not guessed, and carried only by the cases the
+ * hero cycles: the hero crops to the chart, `#demo` shows the whole window.
+ * The two families need different rectangles. A matplotlib chart is drawn
+ * centred in its own whitespace, so the rectangle is the chart. A Grafana panel
+ * runs the full width of the card and puts its scale on the left, so the
+ * rectangle is the panel *minus its legend* — which is a wall of
+ * `cpu_usage_percent {collect_agent_id=…}` unreadable at any size the hero
+ * could give it — and the hero anchors those crops left so the y-axis survives.
+ *
+ * **A realtime rectangle must sit strictly inside its panel.** The panels are
+ * dark and sit on a white card, so a rectangle a few pixels outside one puts a
+ * white strip along a full edge of the hero — which is what shipped: these two
+ * started 10–13px left of and 5–12px above their panel and drew a white border
+ * down the left of the chart and across its top. The trap is that padding a
+ * rectangle outward to give the axis labels room is right for the matplotlib
+ * captures, which are white on white, and wrong for these. Breathing room here
+ * comes from the panel's own padding, never from the card outside it.
+ * `e2e/focal.spec.ts` measures the rendered crop and fails if an edge straddles
+ * a boundary; the panel bounds are recorded beside each rectangle below.
  */
 
 import type { BatteryCase } from "@/types";
@@ -46,6 +66,7 @@ export const BATTERY_CASES: readonly BatteryCase[] = [
     src: "/screens/battery/tc2.jpg",
     width: 3024,
     height: 1652,
+    focal: { x: 0.418, y: 0.498, w: 0.299, h: 0.418 },
   },
   {
     id: "TC3",
@@ -56,6 +77,7 @@ export const BATTERY_CASES: readonly BatteryCase[] = [
     src: "/screens/battery/tc3.jpg",
     width: 3024,
     height: 1630,
+    focal: { x: 0.416, y: 0.477, w: 0.302, h: 0.420 },
   },
   {
     id: "TC4",
@@ -106,6 +128,9 @@ export const BATTERY_CASES: readonly BatteryCase[] = [
     src: "/screens/battery/tc8.jpg",
     width: 3016,
     height: 1614,
+    // Panel measured at x 420..2947, y 826..1359. The rect starts just inside
+    // all of that — see the note above on why "just inside" is not optional.
+    focal: { x: 0.1403, y: 0.5149, w: 0.8379, h: 0.2776 },
   },
   {
     id: "TC9",
@@ -116,6 +141,8 @@ export const BATTERY_CASES: readonly BatteryCase[] = [
     src: "/screens/battery/tc9.jpg",
     width: 3020,
     height: 1646,
+    // Panel measured at x 424..2951, y 828..1361.
+    focal: { x: 0.1414, y: 0.5055, w: 0.8368, h: 0.2685 },
   },
 ] as const;
 
@@ -135,12 +162,19 @@ export const REALTIME_CASES = BATTERY_CASES.filter(
  * being asserted at them. TC3 and TC9 follow to show the routing holds for
  * questions that are not a matched pair.
  *
+ * The order also decides what the one automatic transition shows. The hero
+ * plays two cases and then hands over, so a visitor who never touches anything
+ * still watches TC2 become TC8 — which is the whole claim.
+ *
  * The hero mounts these images one at a time as the cycle reaches them, so a
  * visitor who never scrolls past the fold pays for one capture, not four.
  */
 const HERO_CASE_IDS = ["TC2", "TC8", "TC3", "TC9"] as const;
 
-export const HERO_CASES: readonly BatteryCase[] = HERO_CASE_IDS.map((id) => {
+/** Narrows `focal` to required: the hero cannot frame a capture without one. */
+export type HeroCase = BatteryCase & { focal: NonNullable<BatteryCase["focal"]> };
+
+export const HERO_CASES: readonly HeroCase[] = HERO_CASE_IDS.map((id) => {
   const found = BATTERY_CASES.find((c) => c.id === id);
   if (!found) {
     throw new Error(
@@ -148,5 +182,14 @@ export const HERO_CASES: readonly BatteryCase[] = HERO_CASE_IDS.map((id) => {
         `removing a case must update both.`
     );
   }
-  return found;
+  // The hero crops to the chart, so a case it cycles must say where the chart
+  // is. Failing at module load beats shipping a frame centred on a sidebar:
+  // a missing rect is invisible to the typechecker but obvious to a reader.
+  if (!found.focal) {
+    throw new Error(
+      `${id} is a hero case but has no \`focal\` rect. Measure the chart's ` +
+        `bounding box in ${found.src} as fractions of the full image.`
+    );
+  }
+  return found as HeroCase;
 });
